@@ -9,9 +9,9 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family
 .brand h1{margin:0;font-size:20px;letter-spacing:.04em;font-weight:700}
 .brand h1 span{color:var(--acc);text-shadow:0 0 14px var(--acc)}
 .brand p{margin:4px 0 0;color:var(--mut);font-size:12px}
-.hint{position:absolute;left:22px;bottom:16px;color:var(--mut);font-size:12px;pointer-events:none;background:rgba(7,9,13,.55);padding:6px 10px;border-radius:8px;border:1px solid var(--line)}
-.views{position:absolute;right:18px;bottom:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-.views button,.seg button,.chip{background:rgba(13,16,22,.82);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;cursor:pointer;transition:.15s}
+.hint{position:absolute;left:18px;bottom:56px;color:var(--mut);font-size:11px;pointer-events:none;background:rgba(7,9,13,.62);padding:5px 10px;border-radius:8px;border:1px solid var(--line)}
+.views{position:absolute;left:18px;right:18px;bottom:14px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.views button,.seg button,.chip{background:rgba(13,16,22,.82);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 11px;font-size:12px;cursor:pointer;transition:.15s}
 .views button:hover,.seg button:hover,.chip:hover{border-color:#3a4558}
 .views button.on,.seg button.on{border-color:var(--acc);color:var(--acc);box-shadow:0 0 12px rgba(0,255,85,.25) inset}
 #loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#07090d;z-index:5;transition:opacity .4s}

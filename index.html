@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bob RGB Gaming Desk 3D Configurator</title>
-<meta name="description" content="Real .glb modules compiled by the Bob parametric 3D engine, rendered live with Three.js: switch RGB lighting, desk width, surface finish and modular peripherals.">
+<title>Bob RGB Gaming Room 3D Configurator</title>
+<meta name="description" content="Real .glb modules compiled by the Bob parametric 3D engine, rendered live with Three.js: customize an entire RGB gaming room with acoustic slats, Nanoleaf hex panels, PS5, Switch, pegboard, and gaming chair.">
 <link rel="canonical" href="https://hacken.fun/bob-gaming-desk-3d/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Bob RGB Gaming Desk 3D Configurator">
-<meta property="og:description" content="Real Bob .glb modules + Three.js: switch RGB lighting, desk width, finish and peripherals, and orbit 360°.">
+<meta property="og:title" content="Bob RGB Gaming Room 3D Configurator">
+<meta property="og:description" content="Real Bob .glb modules + Three.js: customize an entire corner RGB gaming room with desk, peripherals, Nanoleaf wall, PS5, Switch &amp; racing chair.">
 <meta property="og:image" content="https://hacken.fun/bob-gaming-desk-3d/assets/poster.png">
 <meta property="og:url" content="https://hacken.fun/bob-gaming-desk-3d/">
 <meta name="twitter:card" content="player">
-<meta name="twitter:title" content="Bob RGB Gaming Desk 3D Configurator">
-<meta name="twitter:description" content="Real Bob .glb modules + Three.js: switch RGB lighting, desk width, finish and peripherals, and orbit 360°.">
+<meta name="twitter:title" content="Bob RGB Gaming Room 3D Configurator">
+<meta name="twitter:description" content="Real Bob .glb modules + Three.js: 360° interactive RGB gaming room configurator with PS5, Switch, Nanoleaf wall &amp; racing chair.">
 <meta name="twitter:image" content="https://hacken.fun/bob-gaming-desk-3d/assets/poster.png">
 <meta name="twitter:player" content="https://hacken.fun/bob-gaming-desk-3d/player.html">
-<meta name="twitter:player:width" content="640">
-<meta name="twitter:player:height" content="480">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2307090d%22/><path d=%22M6 20h20v3H6z%22 fill=%22%2300ff55%22/><path d=%22M9 23v5M23 23v5%22 stroke=%22%2300ff55%22 stroke-width=%222%22/></svg>">
+<meta name="twitter:player:width" content="1280">
+<meta name="twitter:player:height" content="720">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307090d'/%3E%3Cpolygon points='16,4 27,10 27,22 16,28 5,22 5,10' fill='none' stroke='%2300ff55' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
 {
@@ -34,20 +34,23 @@
   <div class="stage">
     <div id="view"></div>
     <div class="brand">
-      <h1 id="brandTitle">BOB <span>RGB</span> GAMING DESK 3D CONFIGURATOR</h1>
-      <p id="brandSub">Real Bob .glb modules · Three.js real-time render · Shopify-style demo</p>
+      <h1 id="brandTitle">BOB <span>RGB</span> GAMING ROOM 3D CONFIGURATOR</h1>
+      <p id="brandSub">13 real Bob .glb modules · Three.js real-time render · Shopify-style demo</p>
     </div>
     <div class="hint" id="hint">🖱 Drag to orbit · Scroll to zoom · Right-drag to pan</div>
     <div class="views">
       <button id="btnRotate">Auto Rotate</button>
       <button id="btnExplode">Exploded View</button>
-      <button data-preset="hero" class="on">Overview</button>
+      <button data-preset="hero" class="on">Room Overview</button>
+      <button data-preset="desk">Desk View</button>
+      <button data-preset="consoles">Console Corner</button>
+      <button data-preset="wall">Wall &amp; Gear</button>
       <button data-preset="player">Player POV</button>
-      <button data-preset="pc">PC Close-up</button>
       <button id="btnReset">Reset</button>
     </div>
-    <div id="loader"><div class="bar"><i id="barfill"></i></div><span id="loadtxt">Loading Bob .glb modules…</span></div>
+    <div id="loader"><div class="bar"><i id="barfill"></i></div><span id="loadtxt">Loading 13 Bob .glb room modules…</span></div>
   </div>
+
   <aside class="panel">
     <div class="panel-top">
       <div class="lang-toggle" id="langToggle" role="group" aria-label="Language">
@@ -65,79 +68,109 @@
     </div>
 
     <h2 id="hFinish">Surface Finish</h2>
-    <div class="seg c3" id="finish">
-      <button data-f="carbon" class="on">Carbon Fiber</button>
-      <button data-f="matte">Matte Obsidian</button>
-      <button data-f="walnut">Dark Walnut</button>
-    </div>
+    <div class="seg c3" id="finishes"></div>
 
-    <h2 id="hMods">Modular Peripherals</h2>
+    <h2 id="hRoomMods">Room &amp; Consoles</h2>
+    <div class="mods" id="roomMods"></div>
+
+    <h2 id="hMods">Desk &amp; Peripherals</h2>
     <div class="mods" id="mods"></div>
 
-    <h2>Shopify SKU</h2>
+    <h2 id="hSku">Shopify SKU</h2>
     <div class="sku">
-      <div class="row"><span id="lSku">SKU</span><b id="skuCode">—</b></div>
-      <div class="row"><span id="lDims">Dimensions</span><b id="skuSize">—</b></div>
-      <div class="row"><span id="lDesk">Desk (incl. metal frame + RGB strip)</span><b id="skuDesk">—</b></div>
-      <div class="row"><span id="lSel">Selected Peripherals</span><b id="skuMods">—</b></div>
-      <div class="total"><span><span id="lTotal">Total</span> <span class="tag" id="lDemo">Demo Pricing</span></span><strong id="skuTotal">—</strong></div>
+      <div class="row"><span id="lblSku">SKU</span><b id="skuCode">—</b></div>
+      <div class="row"><span id="lblSize">Desk Dimensions</span><b id="skuSize">150 × 72 × 75 cm</b></div>
+      <div class="row"><span id="lblDesk">Desk (incl. metal frame + RGB strip)</span><b id="skuDesk">$349</b></div>
+      <div class="row"><span id="lblSelected">Selected Modules</span><b id="skuMods">—</b></div>
+      <div class="total"><span><span id="lblTotal">Total</span> <span class="tag" id="lblDemo">Demo Pricing</span></span><strong id="skuTotal">$0</strong></div>
       <div class="actions">
         <button id="btnDownload">Download Current GLB</button>
         <button id="btnJson">View Shopify Variant JSON</button>
       </div>
       <pre id="jsonOut" hidden></pre>
     </div>
+
     <div class="foot" id="foot"></div>
   </aside>
 </div>
+
 <script type="module">
-import { DeskViewer, THEMES, MODULES, DESK_PRICE } from './js/viewer.js';
+import { DeskViewer, THEMES, FINISHES, MODULES, DESK_PRICE } from './js/viewer.js';
 import { STRINGS, detectLang, saveLang } from './js/i18n.js';
 
-let lang = detectLang();
-let lastLoaded = null;
-let loadFailed = null;
 const $ = (id) => document.getElementById(id);
+let lang = detectLang();
+let lastFile = null;
+let loadFailed = null;
 
 const viewer = new DeskViewer($('view'), {
-  onProgress: (p, f) => { $('barfill').style.width = Math.round(p * 100) + '%'; lastLoaded = f; $('loadtxt').textContent = STRINGS[lang].loaded(f); }
+  onProgress: (p, f) => {
+    lastFile = f;
+    $('barfill').style.width = Math.round(p * 100) + '%';
+    $('loadtxt').textContent = STRINGS[lang].loaded(f);
+  },
 });
 window.viewer = viewer;
 
-const themesEl = $('themes');
+const themeLabels = {};
+const themeEl = $('themes');
 for (const [k, t] of Object.entries(THEMES)) {
   const b = document.createElement('button');
   b.className = 'theme' + (k === 'green' ? ' on' : '');
-  b.dataset.t = k;
+  b.dataset.k = k;
   const bg = t.wave ? 'conic-gradient(#ff2a4b,#ffd166,#00ff55,#00e5ff,#a855f7,#ff2a4b)' : t.color;
-  b.innerHTML = '<i style="background:' + bg + ';--c:' + (t.wave ? '#a855f7' : t.color) + '"></i><span></span>';
-  b.onclick = () => { viewer.setTheme(k); themesEl.querySelectorAll('.theme').forEach(x => x.classList.toggle('on', x === b)); refresh(); };
-  themesEl.appendChild(b);
+  b.innerHTML = '<i style="--c:' + t.color + ';background:' + bg + '"></i><span></span>';
+  themeLabels[k] = b.querySelector('span');
+  b.onclick = () => {
+    viewer.setTheme(k);
+    themeEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    document.documentElement.style.setProperty('--acc', t.color);
+    refresh();
+  };
+  themeEl.appendChild(b);
 }
-const modsEl = $('mods');
-for (const [k, m] of Object.entries(MODULES)) {
-  const l = document.createElement('label');
-  l.className = 'mod';
-  l.innerHTML = '<input type="checkbox" checked data-m="' + k + '"><span class="n"></span><span class="p">+$' + m.price + '</span>';
-  l.querySelector('input').onchange = (e) => { viewer.setModule(k, e.target.checked); refresh(); };
-  modsEl.appendChild(l);
-}
-function seg(id, attr, fn) {
-  const el = $(id);
-  el.querySelectorAll('button').forEach(b => b.onclick = () => {
-    el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-    fn(b.dataset[attr]); refresh();
-  });
-}
-seg('widths', 'w', v => viewer.setWidth(Number(v)));
-seg('finish', 'f', v => viewer.setFinish(v));
 
-const btnRotate = $('btnRotate'), btnExplode = $('btnExplode');
-btnRotate.onclick = () => { viewer.setAutoRotate(!viewer.state.autoRotate); btnRotate.classList.toggle('on', viewer.state.autoRotate); };
-btnExplode.onclick = () => { viewer.setExplode(!viewer.state.explode); btnExplode.classList.toggle('on', viewer.state.explode); };
-document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
-  viewer.setPreset(b.dataset.preset);
-  document.querySelectorAll('[data-preset]').forEach(x => x.classList.toggle('on', x === b));
+const finishBtns = {};
+const finEl = $('finishes');
+for (const k of Object.keys(FINISHES)) {
+  const b = document.createElement('button');
+  b.className = k === 'carbon' ? 'on' : '';
+  b.onclick = () => {
+    viewer.setFinish(k);
+    finEl.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    refresh();
+  };
+  finEl.appendChild(b);
+  finishBtns[k] = b;
+}
+
+$('widths').querySelectorAll('button').forEach(b => {
+  b.onclick = () => {
+    viewer.setWidth(Number(b.dataset.w));
+    $('widths').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    refresh();
+  };
+});
+
+const modLabels = {};
+const deskModEl = $('mods');
+const roomModEl = $('roomMods');
+for (const [k, m] of Object.entries(MODULES)) {
+  const row = document.createElement('label');
+  row.className = 'mod';
+  row.innerHTML = '<input type="checkbox" checked><span class="n"></span><span class="p">+$' + m.price + '</span>';
+  modLabels[k] = row.querySelector('.n');
+  row.querySelector('input').onchange = (e) => { viewer.setModule(k, e.target.checked); refresh(); };
+  (m.group === 'room' ? roomModEl : deskModEl).appendChild(row);
+}
+
+$('btnRotate').onclick = (e) => { const on = !viewer.state.autoRotate; viewer.setAutoRotate(on); e.target.classList.toggle('on', on); };
+$('btnExplode').onclick = (e) => { const on = !viewer.state.explode; viewer.setExplode(on); e.target.classList.toggle('on', on); };
+document.querySelectorAll('[data-preset]').forEach(b => {
+  b.onclick = () => {
+    viewer.setPreset(b.dataset.preset);
+    document.querySelectorAll('[data-preset]').forEach(x => x.classList.toggle('on', x === b));
+  };
 });
 $('btnReset').onclick = () => {
   viewer.setPreset('hero');
@@ -148,38 +181,36 @@ function applyLang() {
   const t = STRINGS[lang];
   document.documentElement.lang = t.htmlLang;
   document.title = t.title;
-  const meta = (sel, v) => { const m = document.querySelector(sel); if (m) m.content = v; };
-  meta('meta[name="description"]', t.description);
-  meta('meta[property="og:title"]', t.ogTitle);
-  meta('meta[property="og:description"]', t.ogDescription);
-  meta('meta[name="twitter:title"]', t.ogTitle);
-  meta('meta[name="twitter:description"]', t.ogDescription);
   $('brandTitle').innerHTML = t.brand;
   $('brandSub').textContent = t.subtitle;
   $('hint').textContent = t.hint;
   $('btnRotate').textContent = t.autoRotate;
   $('btnExplode').textContent = t.explode;
-  document.querySelector('[data-preset="hero"]').textContent = t.overview;
+  document.querySelector('[data-preset="hero"]').textContent = t.roomOverview;
+  document.querySelector('[data-preset="desk"]').textContent = t.deskView;
+  document.querySelector('[data-preset="consoles"]').textContent = t.consoleCorner;
+  document.querySelector('[data-preset="wall"]').textContent = t.wallGear;
   document.querySelector('[data-preset="player"]').textContent = t.playerPov;
-  document.querySelector('[data-preset="pc"]').textContent = t.pcClose;
   $('btnReset').textContent = t.reset;
   if (loadFailed) $('loadtxt').textContent = t.loadFailed(loadFailed);
-  else if (lastLoaded) $('loadtxt').textContent = t.loaded(lastLoaded);
+  else if (lastFile) $('loadtxt').textContent = t.loaded(lastFile);
   else $('loadtxt').textContent = t.loading;
   $('hChroma').textContent = t.chroma;
   $('hWidth').textContent = t.deskWidth;
   $('hFinish').textContent = t.finish;
+  $('hRoomMods').textContent = t.roomModules;
   $('hMods').textContent = t.peripherals;
-  for (const k of Object.keys(t.finishes)) document.querySelector('#finish [data-f="' + k + '"]').textContent = t.finishes[k];
-  themesEl.querySelectorAll('.theme').forEach(b => { b.querySelector('span').textContent = t.themes[b.dataset.t]; });
-  modsEl.querySelectorAll('.mod').forEach(l => { l.querySelector('.n').textContent = t.modules[l.querySelector('input').dataset.m]; });
-  $('lSku').textContent = t.sku;
-  $('lDims').textContent = t.dimensions;
-  $('lDesk').textContent = t.deskLine;
-  $('lSel').textContent = t.selected;
-  $('lTotal').textContent = t.total;
-  $('lDemo').textContent = t.demoPricing;
+  $('hSku').textContent = t.skuTitle;
+  $('lblSku').textContent = t.sku;
+  $('lblSize').textContent = t.dimensions;
+  $('lblDesk').textContent = t.deskLine;
+  $('lblSelected').textContent = t.selected;
+  $('lblTotal').textContent = t.total;
+  $('lblDemo').textContent = t.demoPricing;
   $('btnDownload').textContent = t.download;
+  for (const k of Object.keys(themeLabels)) themeLabels[k].textContent = t.themes[k];
+  for (const k of Object.keys(finishBtns)) finishBtns[k].textContent = t.finishes[k];
+  for (const k of Object.keys(modLabels)) modLabels[k].textContent = t.modules[k];
   const pre = $('jsonOut');
   $('btnJson').textContent = pre.hidden ? t.viewJson : t.hideJson;
   $('foot').innerHTML = t.foot;

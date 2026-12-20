@@ -1,0 +1,56 @@
+# Shared palette
+obsidian  = (0.018, 0.019, 0.022)
+carbon    = (0.030, 0.031, 0.035)
+dark_alu  = (0.045, 0.046, 0.050)
+gunmetal  = (0.16, 0.165, 0.175)
+rgb_green = (0.0, 1.0, 0.33)
+H = 0.75
+
+# PS5 + Nintendo Switch OLED (Docked) on a sleek low Console Stand on the right side (x=+1.64)
+ps_white = (0.90, 0.91, 0.93)
+sw_blue  = (0.0, 0.76, 1.0)
+sw_red   = (1.0, 0.23, 0.31)
+
+# --- Low Console Credenza / Stand (x=1.64, y=0.08, z=0..0.40) ---
+_st_top = box(0.58, 0.48, 0.026, z0=0.374) | bevel(rim, 0.003, segs=2)
+_st_bot = box(0.58, 0.48, 0.024, z0=0.060)
+_st_mid = box(0.54, 0.44, 0.018, z0=0.215)
+_st_sl  = box(0.026, 0.46, 0.315, at=(-0.277, 0, 0), z0=0.060)
+_st_sr  = box(0.026, 0.46, 0.315, at=(0.277, 0, 0), z0=0.060)
+_st_bk  = box(0.56, 0.018, 0.315, at=(0, 0.225, 0), z0=0.060)
+_st_ft  = box(0.032, 0.032, 0.060, at=[(-0.25, -0.20, 0), (0.25, -0.20, 0), (-0.25, 0.20, 0), (0.25, 0.20, 0)], z0=0)
+console_stand = _st_top | add(_st_bot) | add(_st_mid) | add(_st_sl) | add(_st_sr) | add(_st_bk) | add(_st_ft) | move(1.64, 0.08, 0) | mat(color=obsidian, metallic=0.35, roughness=0.48)
+console_stand_rgb = box(0.54, 0.008, 0.006, at=(1.64, -0.158, 0.372)) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+
+# --- PS5-style Console (standing proudly at x=1.76, y=0.10, z0=0.40, angled -18 deg) ---
+ps5_base = cyl(0.072, 0.014, segs=24, z0=0.40) | move(1.76, 0.10, 0) | mat(color=dark_alu, roughness=0.45)
+
+# Glossy-black inner core
+ps5_core = box(0.050, 0.215, 0.358, z0=0.414) | bevel(vertical, 0.012, segs=3) | bevel(top_rim, 0.008, segs=2) | rot(0, 0, -18) | move(1.76, 0.10, 0) | mat(color=(0.012,0.013,0.016), metallic=0.25, roughness=0.14)
+
+# Sculpted matte-white curved/flared outer fins sandwiching the black core
+_fin_l = box(0.012, 0.242, 0.382, at=(-0.032, 0.004, 0), z0=0.412) | bevel(rim, 0.004, segs=2) | rot(0, -4.5, 0, origin=(-0.032, 0, 0.412))
+_fin_r = box(0.012, 0.242, 0.382, at=(0.032, 0.004, 0), z0=0.412) | bevel(rim, 0.004, segs=2) | rot(0, 4.5, 0, origin=(0.032, 0, 0.412))
+ps5_fins = _fin_l | add(_fin_r) | rot(0, 0, -18) | move(1.76, 0.10, 0) | mat(color=ps_white, roughness=0.32)
+
+# Signature glowing vertical accent strips tucked inside the collar gap
+ps5_rgb_strip_l = box(0.005, 0.014, 0.25, at=(-0.029, -0.104, 0), z0=0.525) | rot(0, -3.5, 0, origin=(-0.029, 0, 0.412)) | rot(0, 0, -18) | move(1.76, 0.10, 0) | mat(color=(0.05, 0.55, 1.0), emissive=(0.05, 0.55, 1.0), emission=6)
+ps5_rgb_strip_r = box(0.005, 0.014, 0.25, at=(0.029, -0.104, 0), z0=0.525) | rot(0, 3.5, 0, origin=(0.029, 0, 0.412)) | rot(0, 0, -18) | move(1.76, 0.10, 0) | mat(color=(0.05, 0.55, 1.0), emissive=(0.05, 0.55, 1.0), emission=6)
+
+# DualSense-style white/black controller on charging dock in front of PS5
+ps5_dock = box(0.11, 0.075, 0.024, z0=0.40) | bevel(rim, 0.005, segs=2) | rot(0, 0, -18) | move(1.74, -0.09, 0) | mat(color=dark_alu, roughness=0.42)
+_ds_body = box(0.10, 0.058, 0.026, z0=0.432) | bevel(rim, 0.007, segs=2)
+_ds_gl   = box(0.028, 0.068, 0.024) | rot(0, 0, 22) | move(-0.048, -0.022, 0.442)
+_ds_gr   = box(0.028, 0.068, 0.024) | rot(0, 0, -22) | move(0.048, -0.022, 0.442)
+ps5_dualsense_white = _ds_body | add(_ds_gl) | add(_ds_gr) | rot(18, 0, 0, origin=(0, 0, 0.44)) | rot(0, 0, -18) | move(1.74, -0.09, 0) | mat(color=ps_white, roughness=0.35)
+ps5_dualsense_black = box(0.062, 0.036, 0.012, z0=0.452) | rot(18, 0, 0, origin=(0, 0, 0.44)) | rot(0, 0, -18) | move(1.74, -0.09, 0) | mat(color=obsidian, roughness=0.4)
+
+# --- Nintendo Switch OLED (Docked) at x=1.48, y=-0.02, z0=0.40, angled -14 deg ---
+switch_dock = box(0.175, 0.054, 0.104, z0=0.40) | bevel(vertical, 0.010, segs=3) | bevel(top_rim, 0.003, segs=2) | rot(0, 0, -14) | move(1.48, -0.02, 0) | mat(color=(0.028,0.030,0.034), roughness=0.38)
+switch_led  = box(0.008, 0.004, 0.008, at=(-0.068, -0.027, 0), z0=0.418) | rot(0, 0, -14) | move(1.48, -0.02, 0) | mat(color=(0.0, 1.0, 0.35), emissive=(0.0, 1.0, 0.35), emission=6)
+switch_screen = box(0.170, 0.014, 0.116, z0=0.414) | rot(0, 0, -14) | move(1.48, -0.02, 0) | mat(color=(0.01,0.012,0.016), metallic=0.1, roughness=0.08)
+
+# Iconic Neon Blue (left) & Neon Red (right) Joy-Con controllers attached
+switch_joycon_blue = box(0.036, 0.018, 0.104, at=(-0.102, 0, 0), z0=0.422) | bevel(vertical, 0.008, segs=3) | bevel(rim, 0.004, segs=2) | rot(0, 0, -14) | move(1.48, -0.02, 0) | mat(color=sw_blue, roughness=0.32)
+switch_joycon_red  = box(0.036, 0.018, 0.104, at=(0.102, 0, 0), z0=0.422) | bevel(vertical, 0.008, segs=3) | bevel(rim, 0.004, segs=2) | rot(0, 0, -14) | move(1.48, -0.02, 0) | mat(color=sw_red, roughness=0.32)
+switch_buttons = cyl(0.006, 0.008, segs=12, axis=y, at=[(-0.102, -0.011, 0.495), (0.102, -0.011, 0.462)]) | rot(0, 0, -14) | move(1.48, -0.02, 0) | mat(color=obsidian, roughness=0.5)

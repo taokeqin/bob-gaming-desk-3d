@@ -1,4 +1,4 @@
-// Bob RGB Gaming Desk configurator — Three.js viewer for REAL Bob-compiled .glb modules.
+// Bob RGB Gaming Room configurator — Three.js viewer for REAL Bob-compiled .glb modules.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -8,30 +8,32 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import { STRINGS } from './i18n.js';
 
 export const THEMES = {
-  green:  { name: '毒液绿',   color: '#00ff55', wave: false },
-  purple: { name: '赛博紫',   color: '#a855f7', wave: false },
-  cyan:   { name: '极地冰蓝', color: '#00e5ff', wave: false },
-  red:    { name: '熔岩红',   color: '#ff2a4b', wave: false },
-  wave:   { name: '幻彩流光', color: '#00ff55', wave: true },
+  green:  { name: 'Venom Green',  color: '#00ff55', wave: false },
+  purple: { name: 'Cyber Purple', color: '#a855f7', wave: false },
+  cyan:   { name: 'Ice Cyan',     color: '#00e5ff', wave: false },
+  red:    { name: 'Crimson Red',  color: '#ff2a4b', wave: false },
+  wave:   { name: 'Chroma Wave',  color: '#00ff55', wave: true },
 };
 export const FINISHES = {
-  carbon: { name: '碳纤维纹理', color: 0xffffff, metalness: 0.35, roughness: 0.38, clearcoat: 0.9 },
-  matte:  { name: '哑光黑铝',   color: 0x15171b, metalness: 0.55, roughness: 0.62, clearcoat: 0.1 },
-  walnut: { name: '深胡桃木',   color: 0xffffff, metalness: 0.0,  roughness: 0.42, clearcoat: 0.45 },
+  carbon: { name: 'Carbon Fiber',   color: 0xffffff, metalness: 0.35, roughness: 0.38, clearcoat: 0.9 },
+  matte:  { name: 'Matte Obsidian', color: 0x15171b, metalness: 0.55, roughness: 0.62, clearcoat: 0.1 },
+  walnut: { name: 'Dark Walnut',    color: 0xffffff, metalness: 0.0,  roughness: 0.42, clearcoat: 0.45 },
 };
 export const MODULES = {
-  monitor:  { file: 'monitor_ultrawide', label: '超宽曲面带鱼屏', price: 499, side: 'center' },
-  pc:       { file: 'pc_tower',          label: '侧透 RGB 水冷主机', price: 1299, side: 'pc' },
-  keyboard: { file: 'keyboard_mouse',    label: 'RGB 机械键鼠套装 + 发光桌垫', price: 189, side: 'center' },
-  headset:  { file: 'headset_stand',     label: 'RGB 电竞耳机与支架', price: 129, side: 'left' },
-  speakers: { file: 'speakers',          label: '桌面电竞音箱一对', price: 149, side: 'split' },
+  monitor:  { file: 'monitor_ultrawide', price: 499,  side: 'center', group: 'desk' },
+  pc:       { file: 'pc_tower',          price: 1299, side: 'pc',     group: 'desk' },
+  keyboard: { file: 'keyboard_mouse',    price: 189,  side: 'center', group: 'desk' },
+  headset:  { file: 'headset_stand',     price: 129,  side: 'left',   group: 'desk' },
+  speakers: { file: 'speakers',          price: 149,  side: 'split',  group: 'desk' },
+  wall_rgb: { file: 'wall_rgb',          price: 399,  side: 'room',   group: 'room' },
+  pegboard: { file: 'wall_pegboard',     price: 189,  side: 'room',   group: 'room' },
+  consoles: { file: 'consoles',          price: 849,  side: 'room',   group: 'room' },
+  chair:    { file: 'gaming_chair',      price: 449,  side: 'room',   group: 'room' },
 };
 export const DESK_PRICE = { 120: 299, 150: 349, 180: 399 };
-const THEME_NAMES = { en: { green: 'Venom Green', purple: 'Cyber Purple', cyan: 'Ice Cyan', red: 'Crimson Red', wave: 'Chroma Wave' }, zh: { green: '毒液绿', purple: '赛博紫', cyan: '极地冰蓝', red: '熔岩红', wave: '幻彩流光' } };
-const FINISH_NAMES = { en: { carbon: 'Carbon Fiber', matte: 'Matte Obsidian', walnut: 'Dark Walnut' }, zh: { carbon: '碳纤维纹理', matte: '哑光黑铝', walnut: '深胡桃木' } };
-const MODULE_NAMES = { en: { monitor: 'Ultrawide Curved Monitor', pc: 'Tempered-Glass RGB PC Tower', keyboard: 'RGB Mechanical KB/Mouse + Glow Mat', headset: 'RGB Gaming Headset & Stand', speakers: 'Dual RGB Desktop Speakers' }, zh: { monitor: '超宽曲面带鱼屏', pc: '侧透 RGB 水冷主机', keyboard: 'RGB 机械键鼠套装 + 发光桌垫', headset: 'RGB 电竞耳机与支架', speakers: '桌面电竞音箱一对' } };
 const MODEL_DIR = './assets/models/';
 
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -57,47 +59,49 @@ export function carbonTexture() {
       }
     }
   }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
 }
 
 export function walnutTexture() {
   const W = 512, H = 512;
   const c = canvas(W, H), g = c.getContext('2d');
-  g.fillStyle = '#3a2014'; g.fillRect(0, 0, W, H);
-  let seed = 7;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  for (let i = 0; i < 170; i++) {
-    const y = rnd() * H;
-    const r = 20 + Math.floor(rnd() * 34), gg = 10 + Math.floor(rnd() * 16), b = 6 + Math.floor(rnd() * 8);
-    g.strokeStyle = 'rgba(' + r + ',' + gg + ',' + b + ',' + (0.25 + rnd() * 0.45).toFixed(2) + ')';
-    g.lineWidth = 0.6 + rnd() * 2.4;
+  g.fillStyle = '#332014'; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y++) {
+    const n = Math.sin(y * 0.09) * 14 + Math.sin(y * 0.27) * 6 + Math.sin(y * 0.03) * 18;
+    const v = Math.max(0, Math.min(255, Math.round(52 + n)));
+    g.fillStyle = `rgb(${v + 18},${Math.round(v * 0.65)},${Math.round(v * 0.42)})`;
+    g.fillRect(0, y, W, 1);
+  }
+  g.strokeStyle = 'rgba(18,9,4,0.28)'; g.lineWidth = 1.2;
+  for (let i = 0; i < 42; i++) {
+    const y0 = (i / 42) * H;
     g.beginPath();
-    for (let x = 0; x <= W; x += 8) {
-      const yy = y + Math.sin(x * 0.012 + i) * 4 + Math.sin(x * 0.041 + i * 2.3) * 1.6;
-      if (x === 0) g.moveTo(x, yy); else g.lineTo(x, yy);
+    for (let x = 0; x <= W; x += 16) {
+      const y = y0 + Math.sin(x * 0.02 + i) * 5;
+      if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
     }
     g.stroke();
   }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
 }
 
-function drawScreen(g, W, H, color, t) {
-  g.fillStyle = '#020604'; g.fillRect(0, 0, W, H);
-  const bg = g.createRadialGradient(W * 0.5, H * 0.55, 10, W * 0.5, H * 0.55, W * 0.6);
-  bg.addColorStop(0, color + '55'); bg.addColorStop(1, '#000000');
+function drawScreen(c, color, t) {
+  const W = c.width, H = c.height, g = c.getContext('2d');
+  const bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#020408'); bg.addColorStop(0.55, '#07111a'); bg.addColorStop(1, '#020306');
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  g.strokeStyle = color + '66'; g.lineWidth = 1.5;
-  const horizon = H * 0.62;
-  for (let i = 0; i <= 24; i++) {
-    const x = (i / 24) * W;
+  const horizon = H * 0.58;
+  g.strokeStyle = color + '44'; g.lineWidth = 1.4;
+  for (let i = -9; i <= 9; i++) {
+    const x = W / 2 + i * 70;
     g.beginPath(); g.moveTo(W / 2 + (x - W / 2) * 0.15, horizon); g.lineTo(x, H); g.stroke();
   }
   for (let i = 0; i < 9; i++) {
@@ -106,13 +110,13 @@ function drawScreen(g, W, H, color, t) {
     if (y > H) continue;
     g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
   }
-  const sunR = H * 0.26, sx = W * 0.5, sy = horizon - sunR * 0.35;
+  const sunR = H * 0.24, sx = W * 0.5, sy = horizon - sunR * 0.35;
   const sun = g.createLinearGradient(0, sy - sunR, 0, sy + sunR);
-  sun.addColorStop(0, '#ffffff'); sun.addColorStop(0.35, color); sun.addColorStop(1, color + '22');
+  sun.addColorStop(0, color + 'cc'); sun.addColorStop(0.45, color + '88'); sun.addColorStop(1, color + '18');
   g.save(); g.beginPath(); g.arc(sx, sy, sunR, 0, Math.PI * 2); g.clip();
   g.fillStyle = sun; g.fillRect(sx - sunR, sy - sunR, sunR * 2, sunR * 2);
-  g.fillStyle = '#020604';
-  for (let i = 0; i < 6; i++) g.fillRect(sx - sunR, sy + sunR * 0.05 + i * sunR * 0.16, sunR * 2, 2 + i * 1.5);
+  g.fillStyle = '#03080d';
+  for (let i = 0; i < 6; i++) g.fillRect(sx - sunR, sy + sunR * 0.06 + i * sunR * 0.16, sunR * 2, 2.5 + i * 1.6);
   g.restore();
   g.strokeStyle = color; g.lineWidth = 2;
   g.strokeRect(28, 26, 210, 110);
@@ -133,15 +137,15 @@ function drawScreen(g, W, H, color, t) {
   }
   g.stroke();
   g.textAlign = 'center';
-  g.font = 'bold 64px sans-serif';
-  g.shadowColor = color; g.shadowBlur = 28;
-  g.fillStyle = '#ffffff';
+  g.font = 'bold 60px sans-serif';
+  g.shadowColor = color; g.shadowBlur = 14;
+  g.fillStyle = '#e8f4ff';
   g.fillText('BOB  RGB  ARENA', W / 2, H * 0.47);
   g.shadowBlur = 0;
   g.font = '20px monospace'; g.fillStyle = color;
   g.fillText('PARAMETRIC 3D · COMPILED FROM .bob SCRIPT', W / 2, H * 0.47 + 36);
   g.textAlign = 'left';
-  g.fillStyle = 'rgba(0,0,0,0.18)';
+  g.fillStyle = 'rgba(0,0,0,0.22)';
   for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.5);
 }
 
@@ -184,11 +188,16 @@ export class DeskViewer {
     this.onProgress = opts.onProgress || (() => {});
     this.state = {
       width: 150, theme: 'green', finish: 'carbon',
-      modules: { monitor: true, pc: true, keyboard: true, headset: true, speakers: true },
+      modules: {
+        monitor: true, pc: true, keyboard: true, headset: true, speakers: true,
+        wall_rgb: true, pegboard: true, consoles: true, chair: true,
+      },
       autoRotate: !!opts.autoRotate, explode: false,
     };
     this.groups = {};
     this.desks = {};
+    this.roomShell = null;
+    this.slatMeshes = [];
     this.rgbMats = [];
     this.lights = [];
     this.explodeTarget = 0;
@@ -204,66 +213,82 @@ export class DeskViewer {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(el.clientWidth, el.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.95;
+    renderer.toneMappingExposure = 1.0;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
     this.renderer = renderer;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#07090d');
-    scene.fog = new THREE.Fog('#07090d', 9, 22);
+    scene.background = new THREE.Color('#06080c');
+    scene.fog = new THREE.Fog('#06080c', 10, 26);
     this.scene = scene;
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.45;
+    scene.environmentIntensity = 0.52;
 
-    const camera = new THREE.PerspectiveCamera(38, el.clientWidth / el.clientHeight, 0.05, 60);
+    const camera = new THREE.PerspectiveCamera(42, el.clientWidth / el.clientHeight, 0.05, 60);
     this.camera = camera;
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 0.5;
-    controls.maxDistance = 7;
+    controls.minDistance = 0.6;
+    controls.maxDistance = 9.5;
     controls.maxPolarAngle = Math.PI * 0.495;
-    controls.autoRotateSpeed = 1.2;
+    controls.autoRotateSpeed = 0.9;
     controls.autoRotate = this.state.autoRotate;
     this.controls = controls;
     controls.addEventListener('start', () => { this.camAnim = null; });
 
-    scene.add(new THREE.HemisphereLight(0x8fa4c8, 0x050608, 0.4));
-    const key = new THREE.DirectionalLight(0xdfe8ff, 2.3);
-    key.position.set(-2.2, 3.4, 2.4);
+    scene.add(new THREE.HemisphereLight(0xa3bce2, 0x0b0e16, 0.58));
+    const key = new THREE.DirectionalLight(0xe6eeff, 2.1);
+    key.position.set(2.8, 3.8, 3.2);
     key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048);
-    key.shadow.camera.left = -2.5; key.shadow.camera.right = 2.5;
-    key.shadow.camera.top = 2.5; key.shadow.camera.bottom = -2.5;
-    key.shadow.camera.near = 0.5; key.shadow.camera.far = 10;
-    key.shadow.bias = -0.0004;
+    key.shadow.camera.left = -2.8; key.shadow.camera.right = 2.8;
+    key.shadow.camera.top = 2.8; key.shadow.camera.bottom = -2.8;
+    key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+    key.shadow.bias = -0.0005;
     key.shadow.radius = 4;
     scene.add(key);
-    const rimL = new THREE.SpotLight(0xffffff, 0, 12, Math.PI / 5, 0.5, 1.2);
-    rimL.position.set(-3.0, 2.2, -2.2); rimL.target.position.set(0, 0.7, 0); scene.add(rimL, rimL.target);
-    const rimR = new THREE.SpotLight(0xcfe6ff, 0, 12, Math.PI / 5, 0.5, 1.2);
-    rimR.position.set(3.2, 1.9, -1.8); rimR.target.position.set(0.2, 0.7, 0); scene.add(rimR, rimR.target);
-    const fill = new THREE.DirectionalLight(0x9fb4d8, 0.9);
-    fill.position.set(0.5, 1.2, 3.5); scene.add(fill);
 
+    const fill = new THREE.DirectionalLight(0xbfd4f5, 1.05);
+    fill.position.set(-1.6, 2.1, 3.4);
+    scene.add(fill);
+
+    const consoleFill = new THREE.SpotLight(0xdceaff, 0.85, 5.5, Math.PI / 3.5, 0.65, 1.2);
+    consoleFill.position.set(2.2, 2.1, 1.7);
+    consoleFill.target.position.set(1.58, 0.52, -0.05);
+    scene.add(consoleFill, consoleFill.target);
+
+    const wallFill = new THREE.SpotLight(0xcde0ff, 1.2, 6.0, Math.PI / 3, 0.7, 1.2);
+    wallFill.position.set(0.6, 2.1, 2.0);
+    wallFill.target.position.set(-1.3, 1.35, -0.2);
+    scene.add(wallFill, wallFill.target);
+
+    // Subtle dark outer studio plane below the room floor slab
     const floor = new THREE.Mesh(
-      new THREE.CircleGeometry(9, 96),
-      new THREE.MeshStandardMaterial({ color: 0x080a0e, roughness: 0.55, metalness: 0.35 })
+      new THREE.CircleGeometry(12, 64),
+      new THREE.MeshStandardMaterial({ color: 0x05070a, roughness: 0.7, metalness: 0.2 })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -0.003;
-    floor.receiveShadow = true;
+    floor.position.y = -0.042;
     scene.add(floor);
 
-    const mk = (x, y, z, i, d) => { const p = new THREE.PointLight(0x00ff55, i, d, 1.6); p.position.set(x, y, z); scene.add(p); this.lights.push(p); return p; };
-    this.lightRear = mk(0, 0.62, -0.55, 1.6, 2.2);
-    this.lightFront = mk(0, 0.66, 0.42, 1.0, 1.6);
-    this.lightPC = mk(0.92, 0.28, -0.3, 1.2, 1.4);
-    this.lightScreen = mk(0, 1.0, 0.25, 0.8, 1.8);
+    const mk = (x, y, z, i, d, phase = 0) => {
+      const p = new THREE.PointLight(0x00ff55, i, d, 1.6);
+      p.position.set(x, y, z);
+      scene.add(p);
+      this.lights.push({ light: p, phase });
+      return p;
+    };
+    this.lightRear     = mk(0.0,  0.72, -0.35, 1.6, 2.8, 0.00);
+    this.lightHex      = mk(0.0,  1.65, -0.18, 1.8, 3.0, 0.18);
+    this.lightLeftWall = mk(-1.22, 1.38, -0.55, 1.4, 3.0, 0.36);
+    this.lightConsole  = mk(1.58, 0.78,  0.22, 0.75, 2.4, 0.54);
+    this.lightPC       = mk(1.02, 0.32,  0.22, 1.1, 1.8, 0.72);
+    this.lightFront    = mk(0.0,  0.66,  0.42, 0.9, 1.8, 0.88);
 
     this.texCarbon = carbonTexture();
     this.texWalnut = walnutTexture();
@@ -280,7 +305,8 @@ export class DeskViewer {
 
     const composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(el.clientWidth, el.clientHeight), 0.85, 0.55, 0.75);
+    // Tuned UnrealBloomPass: lush neon glow on RGB strips & hex panels, razor-sharp monitor HUD
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(el.clientWidth, el.clientHeight), 0.46, 0.42, 0.95);
     composer.addPass(this.bloom);
     composer.addPass(new OutputPass());
     this.composer = composer;
@@ -293,7 +319,7 @@ export class DeskViewer {
 
   async loadAll() {
     const loader = new GLTFLoader();
-    const files = ['desk_120', 'desk_150', 'desk_180', ...Object.values(MODULES).map(m => m.file)];
+    const files = ['desk_120', 'desk_150', 'desk_180', 'room_shell', ...Object.values(MODULES).map(m => m.file)];
     let done = 0;
     const scenes = await Promise.all(files.map(async (f) => {
       const g = await loader.loadAsync(MODEL_DIR + f + '.glb');
@@ -304,6 +330,7 @@ export class DeskViewer {
       const root = scenes[i];
       this.prepare(root);
       if (f.startsWith('desk_')) this.desks[f.slice(5)] = root;
+      else if (f === 'room_shell') this.roomShell = root;
       else this.groups[Object.keys(MODULES).find(k => MODULES[k].file === f)] = root;
       this.scene.add(root);
     });
@@ -317,22 +344,57 @@ export class DeskViewer {
       const name = o.name;
       const m = o.material;
       o.userData.pos = o.position.clone();
-      if (name.includes('rgb')) {
-        const em = new THREE.MeshStandardMaterial({ color: 0x050505, emissive: new THREE.Color('#00ff55'), emissiveIntensity: 2.6, roughness: 0.4, metalness: 0 });
+
+      if (name === 'room_slats' || name === 'room_slat_backing') {
+        this.slatMeshes.push(o);
+      }
+      if (name === 'room_slats') {
+        boxUV(o.geometry, 1.4);
+        o.material = new THREE.MeshStandardMaterial({ color: 0xb8845c, map: this.texWalnut, roughness: 0.52, metalness: 0.04 });
+      } else if (name === 'room_floor') {
+        o.material = new THREE.MeshStandardMaterial({ color: 0x131720, roughness: 0.46, metalness: 0.25 });
+        o.castShadow = false;
+      } else if (name === 'room_wall_back' || name === 'room_wall_left') {
+        o.material = new THREE.MeshStandardMaterial({ color: 0x161b25, roughness: 0.86, metalness: 0.05 });
+        o.castShadow = false;
+      } else if (name.includes('rgb')) {
+        const isHex = name.startsWith('hex_rgb_');
+        const em = new THREE.MeshStandardMaterial({
+          color: 0x050505,
+          emissive: new THREE.Color('#00ff55'),
+          emissiveIntensity: isHex ? 2.1 : 2.25,
+          roughness: 0.35,
+          metalness: 0,
+        });
         o.material = em;
         o.geometry.computeBoundingBox();
         const c = o.geometry.boundingBox.getCenter(new THREE.Vector3());
-        this.rgbMats.push({ mesh: o, mat: em, base: c.x });
+        let phase = c.x * 0.22 + c.y * 0.14 - c.z * 0.10;
+        if (isHex) {
+          const num = parseInt(name.slice(8), 10) || 1;
+          phase = (num - 1) * 0.11;
+        }
+        this.rgbMats.push({ mesh: o, mat: em, phase });
+      } else if (name === 'switch_led') {
+        o.material = new THREE.MeshStandardMaterial({ color: 0x00ff55, emissive: new THREE.Color('#00ff55'), emissiveIntensity: 2.2, roughness: 0.2 });
+      } else if (name === 'ps5_fins' || name === 'ps5_dualsense_white' || name === 'pegboard_ctrl_1') {
+        m.color.set(0xb8c0ca); m.roughness = 0.42; m.metalness = 0.04;
+      } else if (name === 'ps5_core') {
+        m.color.set(0x0c0e12); m.roughness = 0.12; m.metalness = 0.2;
+      } else if (name === 'switch_joycon_blue') {
+        m.color.set(0x00a8e8); m.roughness = 0.38; m.metalness = 0.04;
+      } else if (name === 'switch_joycon_red') {
+        m.color.set(0xe83344); m.roughness = 0.38; m.metalness = 0.04;
       } else if (name === 'monitor_screen') {
         screenUV(o.geometry);
-        o.material = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: this.screenTex, emissiveIntensity: 1.3, roughness: 0.18, metalness: 0 });
+        o.material = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: this.screenTex, emissiveIntensity: 0.92, roughness: 0.18, metalness: 0 });
       } else if (name === 'desk_top') {
         boxUV(o.geometry, 3.2);
         o.material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.35, roughness: 0.38, clearcoat: 0.9, clearcoatRoughness: 0.18 });
         this.deskTops = this.deskTops || [];
         this.deskTops.push(o);
-      } else if (name === 'pc_glass_side') {
-        o.material = new THREE.MeshPhysicalMaterial({ color: 0x9fb4c4, transmission: 0.9, thickness: 0.004, roughness: 0.04, metalness: 0, transparent: true, ior: 1.5, side: THREE.DoubleSide });
+      } else if (name === 'pc_glass_side' || name === 'shelf_display_glass') {
+        o.material = new THREE.MeshPhysicalMaterial({ color: 0x9fb8cc, transmission: 0.88, thickness: 0.004, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.42, ior: 1.5, side: THREE.DoubleSide });
         o.castShadow = false;
       } else if (name === 'kb_keycaps') {
         m.color.set(0x1a1c21); m.roughness = 0.55;
@@ -351,7 +413,7 @@ export class DeskViewer {
     this.screenColor = th.color;
     if (!th.wave) {
       for (const r of this.rgbMats) r.mat.emissive.copy(c);
-      for (const l of this.lights) l.color.copy(c);
+      for (const l of this.lights) l.light.color.copy(c);
     }
   }
 
@@ -380,7 +442,11 @@ export class DeskViewer {
         g.traverse((o) => { if (o.isMesh) o.userData.dx = o.name.includes('left') ? -s : s; });
       }
     }
-    this.lightPC.position.x = 0.92 + s;
+    for (const m of this.slatMeshes) m.visible = !!this.state.modules.wall_rgb;
+    this.lightHex.visible = !!this.state.modules.wall_rgb;
+    this.lightConsole.visible = !!this.state.modules.consoles;
+    this.lightPC.visible = !!this.state.modules.pc;
+    this.lightPC.position.x = 1.02 + s;
   }
 
   setWidth(cm) { this.state.width = cm; this.applyLayout(); }
@@ -393,9 +459,11 @@ export class DeskViewer {
   setPreset(name, immediate = false) {
     const s = this.sideShift();
     const P = {
-      hero:   { pos: [1.55, 1.55, 2.45], tgt: [0.12 + s * 0.3, 0.62, 0] },
-      player: { pos: [0.0, 1.12, 1.30], tgt: [0.0, 0.97, -0.05] },
-      pc:     { pos: [0.30 + s, 0.50, 0.90], tgt: [1.07 + s, 0.26, -0.02] },
+      hero:     { pos: [2.78, 2.08, 3.48], tgt: [0.18, 0.90, -0.06] },
+      desk:     { pos: [1.05, 1.38, 1.88], tgt: [0.0,  0.86,  0.02] },
+      consoles: { pos: [1.14, 0.90, 1.50], tgt: [1.56, 0.56, -0.02] },
+      wall:     { pos: [1.25, 1.58, 2.25], tgt: [-0.78, 1.38, -0.28] },
+      player:   { pos: [-0.04, 1.18, 1.15], tgt: [0.0, 0.98, -0.10] },
     }[name];
     if (!P) return;
     const pos = new THREE.Vector3(...P.pos), tgt = new THREE.Vector3(...P.tgt);
@@ -419,18 +487,19 @@ export class DeskViewer {
     this.explodeCur = Math.abs(next - this.explodeTarget) < 0.001 ? this.explodeTarget : next;
     const e = this.explodeCur;
     const EX = {
-      monitor: [0, 0.38, -0.05], pc: [0.45, 0.05, 0], keyboard: [0, 0.16, 0.30],
-      headset: [-0.42, 0.22, 0], speakers: [0, 0.24, 0.0],
+      monitor: [0, 0.34, -0.05], pc: [0.35, 0.05, 0], keyboard: [0, 0.16, 0.28],
+      headset: [-0.36, 0.22, 0], speakers: [0, 0.22, 0.0],
+      wall_rgb: [0, 0.22, 0.18], pegboard: [0.22, 0.12, 0], consoles: [0.32, 0.12, 0.16], chair: [-0.15, 0.05, 0.35],
     };
     for (const [k, g] of Object.entries(this.groups)) {
-      const [x, y, z] = EX[k];
+      const [x, y, z] = EX[k] || [0, 0, 0];
       const dx = g.userData.dx || 0;
       if (k === 'speakers') {
         g.position.set(0, y * e, z * e);
         g.traverse((o) => {
           if (!o.isMesh) return;
           const left = o.name.includes('left');
-          o.position.x = o.userData.pos.x + (o.userData.dx || 0) + (left ? -0.4 : 0.4) * e;
+          o.position.x = o.userData.pos.x + (o.userData.dx || 0) + (left ? -0.35 : 0.35) * e;
         });
       } else {
         g.position.set(dx + x * e, y * e, z * e);
@@ -461,21 +530,23 @@ export class DeskViewer {
     this.controls.update();
     this.updateExplode(dt);
 
-    let screenColor = this.screenColor;
     if (this.waveOn) {
-      for (const r of this.rgbMats) r.mat.emissive.setHSL(((t * 0.12 + r.base * 0.35) % 1 + 1) % 1, 1, 0.55);
-      for (let i = 0; i < this.lights.length; i++) this.lights[i].color.setHSL((t * 0.12 + i * 0.12) % 1, 1, 0.55);
-      screenColor = '#' + new THREE.Color().setHSL((t * 0.12) % 1, 1, 0.55).getHexString();
-    } else {
-      const pulse = 0.92 + 0.08 * Math.sin(t * 2.2);
-      for (const r of this.rgbMats) r.mat.emissiveIntensity = 2.6 * pulse;
+      const c = new THREE.Color();
+      for (const r of this.rgbMats) {
+        c.setHSL(((t * 0.18 + r.phase) % 1 + 1) % 1, 0.98, 0.52);
+        r.mat.emissive.copy(c);
+      }
+      for (const l of this.lights) {
+        c.setHSL(((t * 0.18 + l.phase) % 1 + 1) % 1, 0.98, 0.52);
+        l.light.color.copy(c);
+      }
+      c.setHSL((t * 0.18) % 1, 0.95, 0.55);
+      this.screenColor = '#' + c.getHexString();
     }
 
-    this.screenTick = (this.screenTick || 0) + dt;
-    if (this.screenTick > 1 / 30 || screenColor !== this.lastScreen) {
-      this.screenTick = 0;
-      this.lastScreen = screenColor;
-      drawScreen(this.screenCanvas.getContext('2d'), 1024, 420, screenColor, t);
+    if (!this._lastScr || t - this._lastScr > 0.06) {
+      this._lastScr = t;
+      drawScreen(this.screenCanvas, this.screenColor || '#00ff55', t);
       this.screenTex.needsUpdate = true;
     }
     this.composer.render();
@@ -488,34 +559,36 @@ export class DeskViewer {
     const total = DESK_PRICE[w] + mods.reduce((a, k) => a + MODULES[k].price, 0);
     const code = { green: 'GRN', purple: 'PUR', cyan: 'CYN', red: 'RED', wave: 'WAV' }[this.state.theme];
     const fin = { carbon: 'CF', matte: 'MB', walnut: 'WN' }[this.state.finish];
-    const sku = 'BOB-GD' + w + '-' + fin + '-' + code + '-' + (mods.map(k => k.slice(0, 2).toUpperCase()).join('') || 'BASE');
+    const sku = 'BOB-GR' + w + '-' + fin + '-' + code + '-' + (mods.length + 'M');
     return { w, mods, total, sku };
   }
 
   variantJSON(lang = 'en') {
     const s = this.summary();
+    const tr = STRINGS[lang] || STRINGS.en;
     return {
-      product: { title: lang === 'zh' ? 'Bob RGB 模块化电竞桌搭（示例）' : 'Bob RGB Modular Gaming Desk (demo)', vendor: 'Bob Gaming Lab' },
+      product: { title: tr.jsonProduct, vendor: 'Bob Gaming Lab' },
       variant: {
         sku: s.sku,
         option1: s.w + 'cm',
-        option2: FINISH_NAMES[lang][this.state.finish],
-        option3: THEME_NAMES[lang][this.state.theme],
+        option2: tr.finishes[this.state.finish],
+        option3: tr.themes[this.state.theme],
         price: s.total.toFixed(2),
         currency: 'USD',
         requires_shipping: true,
         inventory_policy: 'continue',
       },
-      add_ons: s.mods.map(k => ({ title: MODULE_NAMES[lang][k], price: MODULES[k].price.toFixed(2) })),
-      media: { model_3d: ['desk_' + s.w + '.glb', ...s.mods.map(k => MODULES[k].file + '.glb')] },
-      note: lang === 'zh' ? '示例定价，仅用于演示' : 'Demo pricing, for demonstration only',
+      add_ons: s.mods.map(k => ({ title: tr.modules[k], price: MODULES[k].price.toFixed(2) })),
+      media: { model_3d: ['room_shell.glb', 'desk_' + s.w + '.glb', ...s.mods.map(k => MODULES[k].file + '.glb')] },
+      note: tr.jsonNote,
     };
   }
 
   async exportGLB() {
     const exporter = new GLTFExporter();
     const root = new THREE.Group();
-    root.name = 'bob_gaming_desk_setup';
+    root.name = 'bob_gaming_room_setup';
+    if (this.roomShell) root.add(this.roomShell.clone(true));
     root.add(this.desks[String(this.state.width)].clone(true));
     for (const [k, g] of Object.entries(this.groups)) if (this.state.modules[k]) root.add(g.clone(true));
     const buf = await exporter.parseAsync(root, { binary: true });

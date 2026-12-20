@@ -1,0 +1,66 @@
+# Shared palette
+obsidian  = (0.018, 0.019, 0.022)
+carbon    = (0.030, 0.031, 0.035)
+dark_alu  = (0.045, 0.046, 0.050)
+gunmetal  = (0.16, 0.165, 0.175)
+rgb_green = (0.0, 1.0, 0.33)
+H = 0.75
+
+# Wall-mounted gear: IKEA Skadis-style Pegboard (left wall) + Floating Display Shelf (back-right wall)
+board_col = (0.042, 0.045, 0.052)
+ps_blue   = (0.05, 0.25, 0.78)
+sw_red    = (0.85, 0.10, 0.16)
+white_c   = (0.86, 0.88, 0.90)
+
+# --- Left wall Skadis Pegboard (x=-1.55 inner face, y in [-0.82, 0.18], z in [0.92, 1.66]) ---
+pegboard_panel = box(0.016, 0.98, 0.72, at=(-1.530, -0.32, 0), z0=0.94) | bevel(rim, 0.004, segs=2) | mat(color=board_col, roughness=0.65)
+# Mounting rails + visual Skadis slot rows
+pegboard_slots = box(0.004, 0.010, 0.036, at=[(-1.520, y, z) for y in linspace(-0.74, 0.10, 11) for z in linspace(1.02, 1.58, 7)]) | mat(color=(0.012,0.014,0.018), roughness=0.9)
+
+# 2 Hanging Game Controllers on hooks (protruding in +X)
+_ctrl_body = box(0.030, 0.105, 0.068) | bevel(rim, 0.008, segs=2)
+_ctrl_grip_l = box(0.028, 0.032, 0.072) | rot(-20, 0, 0) | move(0, -0.054, -0.032)
+_ctrl_grip_r = box(0.028, 0.032, 0.072) | rot(20, 0, 0) | move(0, 0.054, -0.032)
+_ctrl_one = _ctrl_body | add(_ctrl_grip_l) | add(_ctrl_grip_r)
+_hook = box(0.055, 0.014, 0.012)
+
+pegboard_ctrl_1 = _ctrl_one | rot(0, -14, 0) | move(-1.482, -0.58, 1.44) | mat(color=white_c, roughness=0.38)
+pegboard_ctrl_2 = _ctrl_one | rot(0, -14, 0) | move(-1.482, -0.58, 1.18) | mat(color=(0.09,0.095,0.11), roughness=0.45)
+pegboard_ctrl_sticks = cyl(0.009, 0.016, segs=16, axis=x, at=[
+  (-1.464, -0.605, 1.44), (-1.464, -0.555, 1.44),
+  (-1.464, -0.605, 1.18), (-1.464, -0.555, 1.18)
+]) | mat(color=obsidian, roughness=0.5)
+pegboard_ctrl_rgb = box(0.004, 0.044, 0.006, at=[(-1.466, -0.58, 1.472), (-1.466, -0.58, 1.212)]) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+
+# Extra hanging gaming headset on pegboard (y=-0.22, z=1.42)
+_ph_band = arc_tube(center=(0, 0, 0), rx=0.072, rz=0.082, start=0, end=180, r=0.011, segs=20) | rot(0, 0, 90)
+_ph_cup_l = cyl(0.042, 0.026, segs=20, axis=y, at=(0, -0.072, -0.010))
+_ph_cup_r = cyl(0.042, 0.026, segs=20, axis=y, at=(0, 0.072, -0.010))
+pegboard_headset = _ph_band | add(_ph_cup_l) | add(_ph_cup_r) | move(-1.478, -0.22, 1.44) | mat(color=carbon, roughness=0.48)
+pegboard_headset_rgb = torus(0.032, 0.003, segs=24) | rot(90, 0, 0) | move(0, -0.086, -0.010) | add(torus(0.032, 0.003, segs=24) | rot(90, 0, 0) | move(0, 0.086, -0.010)) | move(-1.478, -0.22, 1.44) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+
+# Mini Skadis storage bin + hook accents + small shelf tray
+_bin_b = box(0.085, 0.22, 0.012, z0=0)
+_bin_f = box(0.010, 0.22, 0.095, at=(0.0375, 0, 0), z0=0.010)
+_bin_k = box(0.010, 0.22, 0.095, at=(-0.0375, 0, 0), z0=0.010)
+_bin_l = box(0.085, 0.010, 0.095, at=(0, -0.105, 0), z0=0.010)
+_bin_r = box(0.085, 0.010, 0.095, at=(0, 0.105, 0), z0=0.010)
+pegboard_bin = _bin_b | add(_bin_f) | add(_bin_k) | add(_bin_l) | add(_bin_r) | move(-1.478, -0.18, 1.02) | mat(color=dark_alu, metallic=0.35, roughness=0.55)
+pegboard_hooks = _hook | move(-1.50, -0.58, 1.48) | add(_hook | move(-1.50, -0.58, 1.22)) | add(_hook | move(-1.50, -0.22, 1.53)) | add(box(0.085, 0.18, 0.014, at=(-1.478, 0.04, 1.26))) | mat(color=gunmetal, metallic=0.8, roughness=0.35)
+
+# --- Floating Display Shelf on back-right wall (x in [1.22, 1.98], y in [0.24, 0.48], z=1.32) ---
+floating_shelf = box(0.76, 0.24, 0.034, at=(1.60, 0.36, 0), z0=1.32) | bevel(rim, 0.003, segs=2) | mat(color=(0.06, 0.045, 0.035), roughness=0.48)
+shelf_rgb_strip = box(0.72, 0.010, 0.006, at=(1.60, 0.455, 0), z0=1.314) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+
+# Collectible display case + stylized cyber figurine
+shelf_display_base = box(0.16, 0.16, 0.016, at=(1.40, 0.35, 0), z0=1.354) | mat(color=obsidian, metallic=0.5, roughness=0.35)
+shelf_display_glass = box(0.15, 0.15, 0.21, at=(1.40, 0.35, 0), z0=1.370) | mat("glass", color=(0.75, 0.85, 0.95), transmission=0.9, roughness=0.06, alpha=0.28)
+_fig_torso = box(0.056, 0.038, 0.070, z0=0.065)
+_fig_head  = box(0.042, 0.040, 0.042, z0=0.140)
+_fig_legs  = box(0.020, 0.024, 0.065, at=[(-0.016, 0, 0), (0.016, 0, 0)], z0=0)
+shelf_figurine = _fig_torso | add(_fig_head) | add(_fig_legs) | move(1.40, 0.35, 1.370) | mat(color=gunmetal, metallic=0.75, roughness=0.3)
+shelf_figurine_rgb = box(0.034, 0.006, 0.010, at=(1.40, 0.328, 1.530)) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+
+# Game cases lined up on floating shelf (PS5 blue + Switch red)
+shelf_cases_ps = box(0.018, 0.135, 0.175, at=[(1.64, 0.35, 0), (1.664, 0.35, 0), (1.688, 0.35, 0)], z0=1.354) | mat(color=ps_blue, roughness=0.35)
+shelf_cases_sw = box(0.015, 0.110, 0.170, at=[(1.73, 0.35, 0), (1.752, 0.35, 0), (1.774, 0.35, 0)], z0=1.354) | mat(color=sw_red, roughness=0.35)

@@ -1,0 +1,42 @@
+# Shared palette
+obsidian  = (0.018, 0.019, 0.022)
+carbon    = (0.030, 0.031, 0.035)
+dark_alu  = (0.045, 0.046, 0.050)
+gunmetal  = (0.16, 0.165, 0.175)
+rgb_green = (0.0, 1.0, 0.33)
+H = 0.75
+
+# Corner Gaming Room: dark matte walls, slate floor, acoustic walnut slats, LED cove & baseboard strips
+wall_col   = (0.038, 0.042, 0.052)
+floor_col  = (0.025, 0.028, 0.034)
+slat_col   = (0.11, 0.072, 0.045)
+felt_col   = (0.018, 0.020, 0.025)
+
+# Floor slab (top surface at z=0)
+room_floor = box(3.68, 2.66, 0.04, at=(0.24, -0.77, 0), z0=-0.04) | mat(color=floor_col, roughness=0.58, metallic=0.18)
+
+# Back wall (inner face at y=+0.48) & Left wall (inner face at x=-1.55)
+room_wall_back = box(3.68, 0.08, 2.36, at=(0.24, 0.52, 0), z0=0) | mat(color=wall_col, roughness=0.85)
+room_wall_left = box(0.08, 2.66, 2.36, at=(-1.59, -0.77, 0), z0=0) | mat(color=wall_col, roughness=0.85)
+
+# Baseboard trim along back & left walls
+_bb_back = box(3.64, 0.018, 0.088, at=(0.25, 0.471, 0), z0=0)
+_bb_left = box(0.018, 2.58, 0.088, at=(-1.541, -0.81, 0), z0=0)
+room_baseboard = _bb_back | add(_bb_left) | mat(color=dark_alu, metallic=0.4, roughness=0.55)
+
+# Acoustic slat wall panel behind desk (back wall)
+room_slat_backing = box(2.30, 0.014, 2.08, at=(0.0, 0.473, 0), z0=0.13) | mat(color=felt_col, roughness=0.95)
+room_slats = box(0.040, 0.022, 2.06, at=[(x, 0.455, 0) for x in linspace(-1.10, 1.10, 27)], z0=0.14) | mat(color=slat_col, roughness=0.55)
+
+# Architectural ceiling LED cove valances + glowing strips
+_cv_back = box(3.60, 0.045, 0.036, at=(0.25, 0.458, 0), z0=2.24)
+_cv_left = box(0.045, 2.56, 0.036, at=(-1.528, -0.80, 0), z0=2.24)
+room_cove_trim = _cv_back | add(_cv_left) | mat(color=dark_alu, metallic=0.6, roughness=0.45)
+
+room_rgb_cove_back = box(3.54, 0.012, 0.014, at=(0.25, 0.468, 0), z0=2.285) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+room_rgb_cove_left = box(0.012, 2.50, 0.014, at=(-1.538, -0.80, 0), z0=2.285) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+
+# Floor baseboard recessed RGB ambient strips
+_rb_back = box(3.56, 0.008, 0.010, at=(0.25, 0.472, 0), z0=0.092)
+_rb_left = box(0.008, 2.52, 0.010, at=(-1.542, -0.80, 0), z0=0.092)
+room_rgb_baseboard = _rb_back | add(_rb_left) | mat(color=rgb_green, emissive=rgb_green, emission=4)

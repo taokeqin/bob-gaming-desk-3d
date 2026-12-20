@@ -1,71 +1,38 @@
-# Bob RGB 电竞桌搭 3D 选配器 · Bob RGB Gaming Desk Configurator
+# Bob RGB Gaming Room 3D Configurator
 
-在线演示 / Live demo: https://hacken.fun/bob-gaming-desk-3d/
-X Player Card 嵌入页 / Embed: https://hacken.fun/bob-gaming-desk-3d/player.html
+Live demo / 在线演示: https://hacken.fun/bob-gaming-desk-3d/
+X Player Card embed / 嵌入页: https://hacken.fun/bob-gaming-desk-3d/player.html
 
-## 这是什么
+An interactive 3D RGB Gaming Room configurator built with **13 real, watertight `.glb` modules** compiled directly from parametric `bob/*.bob` scripts using the [Bob](https://github.com/Bndrwe/bob) 3D engine and rendered live in the browser with **Three.js** + `UnrealBloomPass`.
 
-一个 Shopify 风格的 **RGB 模块化电竞桌搭 3D 选配器**。所有 3D 零件都由 [Bob](https://github.com/Bndrwe/bob)（用 Anthropic Rattle 编写的轻量参数化 3D 建模 / 路径追踪引擎）从 `bob/*.bob` 脚本编译成真实的 `.glb`，前端用 Three.js 加载这些 `.glb` 做实时交互渲染。
+## Features
+- **Bilingual UI (English default + Simplified Chinese)**: `EN / 中文` toggle, `?lang=zh` URL parameter, and `localStorage` persistence.
+- **5 Chroma RGB Lighting Themes**: Venom Green, Cyber Purple, Ice Cyan, Crimson Red, and spatial phase-shifted **Chroma Wave** across the Nanoleaf hex panels, ceiling cove, desk strips, PC fans, and PS5 collar lights.
+- **Modular Room & Battlestation**:
+  - **Desk & Peripherals**: 120 / 150 / 180 cm desk widths, Carbon Fiber / Matte Obsidian / Dark Walnut finishes, ultrawide curved monitor with live HUD, tempered-glass RGB PC tower, RGB mechanical KB/mouse + glow mat, headset & stand, dual desktop speakers.
+  - **Room & Consoles**: Corner gaming room with acoustic walnut slat wall + 9 Nanoleaf-style hexagonal RGB panels + left-wall diagonal neon bars, IKEA Skadis-style wall pegboard (2 hanging controllers, headset, bin) + floating display shelf (figurine case + PS5/Switch game cases), PS5 + DualSense + docked Nintendo Switch OLED (Neon Blue & Red Joy-Cons), and a Razer-style racing gaming chair.
+- **Interactive Camera & Shopify Demo**: 5 camera presets (Room Overview, Desk View, Console Corner, Wall & Gear, Player POV), Auto Rotate, Exploded View, live SKU & demo pricing, Shopify Variant JSON preview, and current-configuration `.glb` export.
 
-- **RGB 灯效主题**：毒液绿 / 赛博紫 / 极地冰蓝 / 熔岩红 / 幻彩流光（彩虹流动）
-- **桌板尺寸**：120 / 150 / 180cm，切换真实的 `desk_*.glb`，两侧外设与主机随之移动
-- **桌板材质**：碳纤维纹理（程序化编织贴图）/ 哑光黑铝 / 深胡桃木（程序化木纹）
-- **模块化外设**：超宽曲面带鱼屏、侧透 RGB 主机、RGB 机械键鼠 + 发光桌垫、RGB 耳机与支架、电竞音箱一对
-- **视角**：自动旋转、爆炸拆解、全局视角 / 玩家第一视角 / 主机特写、重置视角
-- **Shopify SKU 卡片**：实时 SKU、尺寸、合计价格（示例定价）、可展开的 Shopify Variant JSON、下载当前组合 GLB
+## Bob-Compiled 3D Modules (`./scripts/build-models.sh`)
 
-## 架构 / Architecture
+| Module | Parts | Watertight | Size | Bob Eval |
+| --- | ---: | --- | ---: | ---: |
+| `desk_120.glb` | 10 | all | 65.3 KB | 2.5 ms |
+| `desk_150.glb` | 10 | all | 65.2 KB | 2.5 ms |
+| `desk_180.glb` | 10 | all | 65.2 KB | 2.4 ms |
+| `monitor_ultrawide.glb` | 7 | all | 401.2 KB | 2.0 ms |
+| `keyboard_mouse.glb` | 9 | all | 475.9 KB | 10.4 ms |
+| `pc_tower.glb` | 14 | all | 2,294.1 KB | 23.4 ms |
+| `headset_stand.glb` | 10 | all | 1,874.5 KB | 12.8 ms |
+| `speakers.glb` | 10 | all | 782.8 KB | 2.5 ms |
+| `room_shell.glb` | 10 | all | 47.8 KB | 1.5 ms |
+| `wall_rgb.glb` | 13 | all | 46.2 KB | 2.4 ms |
+| `wall_pegboard.glb` | 18 | all | 301.7 KB | 16.2 ms |
+| `consoles.glb` | 16 | all | 132.4 KB | 5.1 ms |
+| `gaming_chair.glb` | 7 | all | 161.7 KB | 8.0 ms |
+| **Total (13 modules)** | **144** | **100%** | **6.6 MB** | **~90 ms** |
 
-```
-bob/*.bob  ──bob eval --scene --out──▶  assets/models/*.glb  ──GLTFLoader──▶  Three.js (PBR + RoomEnvironment + UnrealBloomPass)
-   参数化源码            Bob 编译              真实网格 + 按零件命名的节点          index.html / player.html
-```
-
-Bob 导出的 GLB 中每个零件是一个独立节点，节点名就是 `.bob` 里的变量名。名字里带 `rgb` 的网格（如 `desk_rgb_front`、`pc_rgb_fans`、`kb_underglow`）在 Three.js 中被替换为发光材质，跟随当前灯效主题变色；`monitor_screen` 贴上实时绘制的科幻屏幕画布；`desk_top` 根据材质选项切换程序化贴图；`pc_glass_side` 改为透射玻璃。
-
-Bob → GLB → Three.js / Shopify / X Player Card:
-Bob is the backend "3D compiler" that turns parametric scripts into watertight GLB modules; the browser only consumes those GLBs. The same GLBs can be uploaded to Shopify product media for native 3D/AR viewing, and `player.html` is a frameless embed used by the X (Twitter) Player Card tags in `index.html`.
-
-## 目录 / Layout
-
-```
-bob/                   Bob 参数化源码（desk_120/150/180、monitor_ultrawide、keyboard_mouse、pc_tower、headset_stand、speakers）
-assets/models/*.glb    Bob 编译出的模块
-assets/poster.png      Bob 路径追踪渲染的封面图（1200×675，128 spp），用作 og:image / twitter:image
-scripts/build-models.sh  一键重新编译全部 GLB 并输出零件数、水密检查、大小与耗时
-poster/scene.bob       封面图渲染场景（合并全部模块 + 暗色灯光）
-index.html             选配器主页面（含 X Player Card meta）
-player.html            X Player Card iframe 用的纯 3D 嵌入页
-js/viewer.js           Three.js 场景、交互与 UI 逻辑
-```
-
-## 重新编译模型 / Rebuild models
-
+## Rebuild Models
 ```bash
-BOB=/path/to/bob ./scripts/build-models.sh
+./scripts/build-models.sh
 ```
-
-注意：`bob eval --out x.glb` 默认只导出最后一个零件，导出全部零件需要加 `--scene`。
-
-## Bob 编译实测 / Measured build (Bob 0.1.9, this machine)
-
-| GLB | 零件数 | 全部水密 | 大小 |
-|---|---|---|---|
-| GLB | 零件数 | 全部水密 | 大小 | Bob 内部耗时 |
-|---|---|---|---|---|
-| `desk_120.glb` | 10 | 是 | 65.3KB | 2.6ms |
-| `desk_150.glb` | 10 | 是 | 65.2KB | 2.5ms |
-| `desk_180.glb` | 10 | 是 | 65.2KB | 3.2ms |
-| `monitor_ultrawide.glb` | 7 | 是 | 401.2KB | 2.0ms |
-| `keyboard_mouse.glb` | 9 | 是 | 475.9KB | 10.3ms |
-| `pc_tower.glb` | 14 | 是 | 2294.1KB | 23.8ms |
-| `headset_stand.glb` | 10 | 是 | 1874.5KB | 13.0ms |
-| `speakers.glb` | 10 | 是 | 782.8KB | 2.7ms |
-
-8 个 GLB 合计约 6.2 MB；全部文件的脚本求值 + 导出总耗时约 0.23 秒。
-
-封面 `assets/poster.png`：Bob 路径追踪 1200×675 @ 128 spp，约 21 秒。
-
-## English summary
-
-A Razer-style RGB modular gaming-desk configurator. Every mesh is a real GLB compiled by Bob from the parametric `bob/*.bob` sources; Three.js (loaded from jsDelivr via an import map) renders them with PBR materials, a RoomEnvironment studio, soft shadows and UnrealBloomPass. UI controls switch RGB Chroma themes, desk width (120/150/180 cm), desktop finish, and toggle five add-on modules, with a live demo SKU/price card and Shopify Variant JSON. Hosted on GitHub Pages.

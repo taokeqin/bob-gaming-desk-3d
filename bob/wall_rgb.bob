@@ -1,0 +1,42 @@
+# Shared palette
+obsidian  = (0.018, 0.019, 0.022)
+carbon    = (0.030, 0.031, 0.035)
+dark_alu  = (0.045, 0.046, 0.050)
+gunmetal  = (0.16, 0.165, 0.175)
+rgb_green = (0.0, 1.0, 0.33)
+H = 0.75
+
+# Nanoleaf-style 9 interlocking hexagonal RGB panels (back wall) + 2 diagonal wall light bars (left wall)
+R = 0.106
+r = 0.094
+dx = 0.200
+dy = 0.173
+
+_hex_outer = extrude2d([(R*cos(radians(a)), R*sin(radians(a))) for a in [30, 90, 150, 210, 270, 330]], -0.008, 0.008) | rot(90, 0, 0)
+_hex_inner = extrude2d([(r*cos(radians(a)), r*sin(radians(a))) for a in [30, 90, 150, 210, 270, 330]], -0.004, 0.004) | rot(90, 0, 0)
+
+# 9 cluster centers (x, z) above monitor on the acoustic slat wall (slat front y=0.444)
+z0_h = 1.43
+z1_h = 1.43 + dy
+z2_h = 1.43 + 2*dy
+
+hex_frames = _hex_outer | move(-dx, 0.436, z0_h) | add(_hex_outer | move(0.0, 0.436, z0_h)) | add(_hex_outer | move(dx, 0.436, z0_h)) | add(_hex_outer | move(-1.5*dx, 0.436, z1_h)) | add(_hex_outer | move(-0.5*dx, 0.436, z1_h)) | add(_hex_outer | move(0.5*dx, 0.436, z1_h)) | add(_hex_outer | move(1.5*dx, 0.436, z1_h)) | add(_hex_outer | move(-0.5*dx, 0.436, z2_h)) | add(_hex_outer | move(0.5*dx, 0.436, z2_h)) | mat(color=obsidian, metallic=0.5, roughness=0.42)
+
+# Individual glowing hex faces so Three.js Chroma Wave can phase-shift each panel independently
+hex_rgb_1 = _hex_inner | move(-dx,     0.428, z0_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+hex_rgb_2 = _hex_inner | move(0.0,     0.428, z0_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+hex_rgb_3 = _hex_inner | move(dx,      0.428, z0_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+hex_rgb_4 = _hex_inner | move(-1.5*dx, 0.428, z1_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+hex_rgb_5 = _hex_inner | move(-0.5*dx, 0.428, z1_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+hex_rgb_6 = _hex_inner | move(0.5*dx,  0.428, z1_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+hex_rgb_7 = _hex_inner | move(1.5*dx,  0.428, z1_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+hex_rgb_8 = _hex_inner | move(-0.5*dx, 0.428, z2_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+hex_rgb_9 = _hex_inner | move(0.5*dx,  0.428, z2_h) | mat(color=rgb_green, emissive=rgb_green, emission=5)
+
+# 2 angled diagonal RGB light bars on the left wall (inner face x=-1.55)
+_bf1 = box(0.022, 0.030, 0.68) | rot(-36, 0, 0) | move(-1.539, -1.36, 1.54)
+_bf2 = box(0.022, 0.030, 0.56) | rot(-36, 0, 0) | move(-1.539, -1.16, 1.32)
+wall_bar_frames = _bf1 | add(_bf2) | mat(color=obsidian, metallic=0.6, roughness=0.4)
+
+wall_bar_rgb_1 = box(0.008, 0.018, 0.65) | rot(-36, 0, 0) | move(-1.525, -1.36, 1.54) | mat(color=rgb_green, emissive=rgb_green, emission=6)
+wall_bar_rgb_2 = box(0.008, 0.018, 0.53) | rot(-36, 0, 0) | move(-1.525, -1.16, 1.32) | mat(color=rgb_green, emissive=rgb_green, emission=6)
