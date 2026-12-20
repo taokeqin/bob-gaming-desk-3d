@@ -1,7 +1,7 @@
 # Bob RGB 电竞桌搭 3D 选配器 · Bob RGB Gaming Desk Configurator
 
-在线演示 / Live demo: https://taokeqin.github.io/bob-gaming-desk-3d/
-X Player Card 嵌入页 / Embed: https://taokeqin.github.io/bob-gaming-desk-3d/player.html
+在线演示 / Live demo: https://hacken.fun/bob-gaming-desk-3d/
+X Player Card 嵌入页 / Embed: https://hacken.fun/bob-gaming-desk-3d/player.html
 
 ## 这是什么
 
