@@ -1,0 +1,46 @@
+# Shared palette
+obsidian  = (0.018, 0.019, 0.022)
+carbon    = (0.030, 0.031, 0.035)
+dark_alu  = (0.045, 0.046, 0.050)
+gunmetal  = (0.16, 0.165, 0.175)
+rgb_green = (0.0, 1.0, 0.33)
+H = 0.75          # desk top surface
+# Gaming desk (Razer-style) - 180cm: chamfered dark top, Z-frame legs, cable tray, RGB strips
+# units: metres, Z up
+
+
+
+
+
+
+
+W = 1.80
+H = 0.75          # tabletop top surface
+T = 0.028         # tabletop thickness
+
+# tabletop: dark chamfered slab
+desk_top = box(W, 0.72, T, z0=H - T) | bevel(vertical, 0.018, segs=5) | bevel(top_rim, 0.003, segs=2) | bevel(bottom_rim, 0.002, segs=2) | mat(color=carbon, metallic=0.15, roughness=0.5)
+
+# dark metal lip band around the tabletop side
+desk_edge_trim = box(W + 0.002, 0.722, 0.007, z0=H - T) | bevel(vertical, 0.018, segs=4) | mat(color=gunmetal, metallic=0.9, roughness=0.35)
+
+# RGB strips: under the front lip, and a rear light bar behind the top (own meshes -> Three.js drives emissive)
+desk_rgb_front = box(W - 0.10, 0.010, 0.004, at=(0, -0.344, 0), z0=H - T - 0.004) | mat(color=rgb_green, emissive=rgb_green, emission=6)
+desk_rgb_rear  = box(W - 0.10, 0.008, 0.014, at=(0, 0.366, 0), z0=H - T + 0.006) | mat(color=rgb_green, emissive=rgb_green, emission=6)
+
+# Z-frame side legs: top rail + diagonal (front-bottom to rear-top) + floor foot
+lx = W/2 - 0.09
+_leg_top  = box(0.05, 0.60, 0.03, z0=H - T - 0.028)
+_leg_diag = box(0.04, 0.045, 0.86) | rot(-38, 0, 0) | move(0, 0, 0.35)
+_leg_foot = box(0.06, 0.68, 0.035, z0=0.0) | bevel(vertical, 0.01, segs=3)
+leg_left  = _leg_top | add(_leg_diag) | add(_leg_foot) | move(-lx, 0, 0) | mat(color=dark_alu, metallic=0.85, roughness=0.42)
+leg_right = _leg_top | add(_leg_diag) | add(_leg_foot) | move(lx, 0, 0) | mat(color=dark_alu, metallic=0.85, roughness=0.42)
+# RGB accent line on the outer face of each leg's top rail
+leg_rgb_left  = box(0.003, 0.50, 0.008, at=(-lx - 0.026, 0, 0), z0=H - T - 0.02) | mat(color=rgb_green, emissive=rgb_green, emission=6)
+leg_rgb_right = box(0.003, 0.50, 0.008, at=( lx + 0.026, 0, 0), z0=H - T - 0.02) | mat(color=rgb_green, emissive=rgb_green, emission=6)
+
+# rear cross beam between legs
+desk_beam = box(2*lx + 0.02, 0.04, 0.06, at=(0, 0.24, 0), z0=0.40) | bevel(rim, 0.002, segs=2) | mat(color=dark_alu, metallic=0.85, roughness=0.42)
+
+# under-desk cable management tray
+desk_cable_tray = box(min(W - 0.40, 0.90), 0.14, 0.07, at=(0, 0.22, 0), z0=H - T - 0.07) | shell(0.004, open_top=true) | mat(color=dark_alu, metallic=0.7, roughness=0.5)

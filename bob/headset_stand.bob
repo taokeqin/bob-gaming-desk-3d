@@ -1,0 +1,20 @@
+# Shared palette
+obsidian  = (0.018, 0.019, 0.022)
+carbon    = (0.030, 0.031, 0.035)
+dark_alu  = (0.045, 0.046, 0.050)
+gunmetal  = (0.16, 0.165, 0.175)
+rgb_green = (0.0, 1.0, 0.33)
+H = 0.75          # desk top surface
+# RGB headphone stand with gaming headset
+
+hs_base = cyl(0.055, 0.012, segs=96, z0=H) | bevel(rim, 0.002, segs=3) | smooth() | mat(color=dark_alu, metallic=0.85, roughness=0.35) | move(-0.56, 0.21, 0)
+hs_rgb_ring = torus(0.050, 0.0035, segs=96) | move(0, 0, H + 0.0125) | mat(color=rgb_green, emissive=rgb_green, emission=6) | move(-0.56, 0.21, 0)
+hs_pole = cyl(0.007, 0.25, segs=32, z0=H + 0.012) | smooth() | mat(color=gunmetal, metallic=1, roughness=0.25, aniso=0.7) | move(-0.56, 0.21, 0)
+hs_rgb_pole = cyl(0.0082, 0.006, segs=32, z0=H + 0.03) | mat(color=rgb_green, emissive=rgb_green, emission=6) | move(-0.56, 0.21, 0)
+hs_hanger = arc_tube(center=(0, 0, H + 0.235), rx=0.030, rz=0.030, start=180, end=360, r=0.006, segs=24) | rot(90, 0, 0, origin=(0, 0, H + 0.235)) | smooth() | mat(color=gunmetal, metallic=1, roughness=0.25) | move(-0.56, 0.21, 0)
+# headset: headband arc in XZ plane over the hanger, ear cups at both ends
+headset_band = arc_tube(center=(0, 0, H + 0.262), rx=0.088, rz=0.080, start=8, end=172, r=0.011, segs=40) | smooth() | mat(color=obsidian, roughness=0.5) | move(-0.56, 0.21, 0)
+headset_band_pad = arc_tube(center=(0, 0, H + 0.262), rx=0.080, rz=0.072, start=25, end=155, r=0.008, segs=40) | smooth() | mat(color=(0.04,0.04,0.045), roughness=0.9) | move(-0.56, 0.21, 0)
+headset_cups = cyl(0.042, 0.030, segs=64, axis=x, at=[(-0.088, 0, H + 0.262), (0.088, 0, H + 0.262)]) | bevel(rim, 0.004, segs=3) | smooth() | mat(color=obsidian, metallic=0.3, roughness=0.4) | move(-0.56, 0.21, 0)
+headset_earpads = cyl(0.040, 0.012, segs=64, axis=x, at=[(-0.068, 0, H + 0.262), (0.068, 0, H + 0.262)]) | smooth() | mat(color=(0.03,0.03,0.032), roughness=0.95) | move(-0.56, 0.21, 0)
+headset_rgb_rings = torus(0.030, 0.0035, segs=64) | rot(0, 90, 0) | move(-0.104, 0, H + 0.262) | add(torus(0.030, 0.0035, segs=64) | rot(0, 90, 0) | move(0.104, 0, H + 0.262)) | mat(color=rgb_green, emissive=rgb_green, emission=6) | move(-0.56, 0.21, 0)

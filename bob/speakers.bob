@@ -1,0 +1,18 @@
+# Shared palette
+obsidian  = (0.018, 0.019, 0.022)
+carbon    = (0.030, 0.031, 0.035)
+dark_alu  = (0.045, 0.046, 0.050)
+gunmetal  = (0.16, 0.165, 0.175)
+rgb_green = (0.0, 1.0, 0.33)
+H = 0.75          # desk top surface
+# Dual angled gaming speakers with glowing front rings (left & right of the monitor)
+spk_body_left  = box(0.085, 0.085, 0.15, z0=H) | bevel(vertical, 0.006, segs=3) | bevel(rim, 0.002, segs=2) | rot(0, 0, 16) | move(-0.62, -0.05, 0) | mat(color=obsidian, roughness=0.6)
+spk_body_right = box(0.085, 0.085, 0.15, z0=H) | bevel(vertical, 0.006, segs=3) | bevel(rim, 0.002, segs=2) | rot(0, 0, -16) | move(0.62, -0.05, 0) | mat(color=obsidian, roughness=0.6)
+spk_driver_left  = cyl(0.030, 0.004, segs=64, axis=y, at=(0, -0.0425, H + 0.082)) | rot(0, 0, 16) | move(-0.62, -0.05, 0) | mat(color=(0.05,0.05,0.055), roughness=0.5)
+spk_driver_right = cyl(0.030, 0.004, segs=64, axis=y, at=(0, -0.0425, H + 0.082)) | rot(0, 0, -16) | move(0.62, -0.05, 0) | mat(color=(0.05,0.05,0.055), roughness=0.5)
+spk_rgb_left  = torus(0.033, 0.0032, segs=64) | rot(90, 0, 0) | move(0, -0.0445, H + 0.082) | rot(0, 0, 16) | move(-0.62, -0.05, 0) | mat(color=rgb_green, emissive=rgb_green, emission=6)
+spk_rgb_right = torus(0.033, 0.0032, segs=64) | rot(90, 0, 0) | move(0, -0.0445, H + 0.082) | rot(0, 0, -16) | move(0.62, -0.05, 0) | mat(color=rgb_green, emissive=rgb_green, emission=6)
+spk_tweeter_left  = cyl(0.010, 0.004, segs=32, axis=y, at=(0, -0.0425, H + 0.128)) | rot(0, 0, 16) | move(-0.62, -0.05, 0) | mat(color=(0.1,0.1,0.1), metallic=0.5)
+spk_tweeter_right = cyl(0.010, 0.004, segs=32, axis=y, at=(0, -0.0425, H + 0.128)) | rot(0, 0, -16) | move(0.62, -0.05, 0) | mat(color=(0.1,0.1,0.1), metallic=0.5)
+spk_rgb_base_left  = box(0.089, 0.089, 0.003, z0=H) | bevel(vertical, 0.006, segs=3) | rot(0, 0, 16) | move(-0.62, -0.05, 0) | mat(color=rgb_green, emissive=rgb_green, emission=4)
+spk_rgb_base_right = box(0.089, 0.089, 0.003, z0=H) | bevel(vertical, 0.006, segs=3) | rot(0, 0, -16) | move(0.62, -0.05, 0) | mat(color=rgb_green, emissive=rgb_green, emission=4)

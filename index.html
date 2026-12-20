@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bob RGB 电竞桌搭 3D 选配器 · Bob Gaming Desk Configurator</title>
+<meta name="description" content="用 Bob 参数化 3D 引擎编译的真实 .glb 模块 + Three.js 实时渲染：RGB 灯效、桌板尺寸与材质、模块化外设自由选配。">
+<link rel="canonical" href="https://taokeqin.github.io/bob-gaming-desk-3d/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bob RGB 电竞桌搭 3D 选配器">
+<meta property="og:description" content="Bob 编译的真实 .glb 模块 + Three.js：切换 RGB 灯效、桌板尺寸、材质与外设，360° 拖拽查看。">
+<meta property="og:image" content="https://taokeqin.github.io/bob-gaming-desk-3d/assets/poster.png">
+<meta property="og:url" content="https://taokeqin.github.io/bob-gaming-desk-3d/">
+<meta name="twitter:card" content="player">
+<meta name="twitter:title" content="Bob RGB 电竞桌搭 3D 选配器">
+<meta name="twitter:description" content="Bob 编译的真实 .glb 模块 + Three.js：切换 RGB 灯效、桌板尺寸、材质与外设，360° 拖拽查看。">
+<meta name="twitter:image" content="https://taokeqin.github.io/bob-gaming-desk-3d/assets/poster.png">
+<meta name="twitter:player" content="https://taokeqin.github.io/bob-gaming-desk-3d/player.html">
+<meta name="twitter:player:width" content="640">
+<meta name="twitter:player:height" content="480">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%2307090d%22/><path d=%22M6 20h20v3H6z%22 fill=%22%2300ff55%22/><path d=%22M9 23v5M23 23v5%22 stroke=%22%2300ff55%22 stroke-width=%222%22/></svg>">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="app">
+  <div class="stage">
+    <div id="view"></div>
+    <div class="brand">
+      <h1>BOB <span>RGB</span> 电竞桌搭 3D 选配器</h1>
+      <p>真实 Bob .glb 模块 · Three.js 实时渲染 · Shopify 风格选配演示</p>
+    </div>
+    <div class="hint">🖱 拖拽旋转 · 滚轮缩放 · 右键平移</div>
+    <div class="views">
+      <button id="btnRotate">自动旋转</button>
+      <button id="btnExplode">爆炸拆解</button>
+      <button data-preset="hero" class="on">全局视角</button>
+      <button data-preset="player">玩家第一视角</button>
+      <button data-preset="pc">主机特写</button>
+      <button id="btnReset">重置视角</button>
+    </div>
+    <div id="loader"><div class="bar"><i id="barfill"></i></div><span id="loadtxt">正在加载 Bob 编译的 .glb 模型…</span></div>
+  </div>
+  <aside class="panel">
+    <h2>RGB 灯效主题 · Chroma</h2>
+    <div class="themes" id="themes"></div>
+
+    <h2>桌板尺寸</h2>
+    <div class="seg c3" id="widths">
+      <button data-w="120">120cm</button>
+      <button data-w="150" class="on">150cm</button>
+      <button data-w="180">180cm</button>
+    </div>
+
+    <h2>桌板材质</h2>
+    <div class="seg c3" id="finish">
+      <button data-f="carbon" class="on">碳纤维纹理</button>
+      <button data-f="matte">哑光黑铝</button>
+      <button data-f="walnut">深胡桃木</button>
+    </div>
+
+    <h2>模块化外设</h2>
+    <div class="mods" id="mods"></div>
+
+    <h2>Shopify SKU</h2>
+    <div class="sku">
+      <div class="row"><span>SKU 编码</span><b id="skuCode">—</b></div>
+      <div class="row"><span>桌板尺寸</span><b id="skuSize">—</b></div>
+      <div class="row"><span>桌板（含 Z 型金属腿 + RGB 灯带）</span><b id="skuDesk">—</b></div>
+      <div class="row"><span>已选外设</span><b id="skuMods">—</b></div>
+      <div class="total"><span>合计 <span class="tag">示例定价</span></span><strong id="skuTotal">—</strong></div>
+      <div class="actions">
+        <button id="btnDownload">下载当前 GLB</button>
+        <button id="btnJson">查看 Shopify Variant JSON</button>
+      </div>
+      <pre id="jsonOut" hidden></pre>
+    </div>
+    <div class="foot">
+      所有 3D 零件均由 <a href="https://github.com/Bndrwe/bob" target="_blank" rel="noopener">Bob</a> 从 <code>bob/*.bob</code> 参数化脚本编译为 .glb，页面价格仅为示例定价。<br>
+      <a href="https://github.com/taokeqin/bob-gaming-desk-3d" target="_blank" rel="noopener">GitHub 仓库</a> · <a href="player.html">X Player Card 嵌入页</a>
+    </div>
+  </aside>
+</div>
+<script type="module">
+import { DeskViewer, THEMES, MODULES, DESK_PRICE } from './js/viewer.js';
+
+const viewer = new DeskViewer(document.getElementById('view'), {
+  onProgress: (p, f) => { document.getElementById('barfill').style.width = Math.round(p * 100) + '%'; document.getElementById('loadtxt').textContent = '已加载 ' + f + '.glb'; }
+});
+window.viewer = viewer;
+
+const themesEl = document.getElementById('themes');
+for (const [k, t] of Object.entries(THEMES)) {
+  const b = document.createElement('button');
+  b.className = 'theme' + (k === 'green' ? ' on' : '');
+  b.dataset.t = k;
+  const bg = t.wave ? 'conic-gradient(#ff2a4b,#ffd166,#00ff55,#00e5ff,#a855f7,#ff2a4b)' : t.color;
+  b.innerHTML = '<i style="background:' + bg + ';--c:' + (t.wave ? '#a855f7' : t.color) + '"></i><span>' + t.name + '</span>';
+  b.onclick = () => { viewer.setTheme(k); themesEl.querySelectorAll('.theme').forEach(x => x.classList.toggle('on', x === b)); refresh(); };
+  themesEl.appendChild(b);
+}
+const modsEl = document.getElementById('mods');
+for (const [k, m] of Object.entries(MODULES)) {
+  const l = document.createElement('label');
+  l.className = 'mod';
+  l.innerHTML = '<input type="checkbox" checked data-m="' + k + '"><span class="n">' + m.label + '</span><span class="p">+$' + m.price + '</span>';
+  l.querySelector('input').onchange = (e) => { viewer.setModule(k, e.target.checked); refresh(); };
+  modsEl.appendChild(l);
+}
+function seg(id, attr, fn) {
+  const el = document.getElementById(id);
+  el.querySelectorAll('button').forEach(b => b.onclick = () => {
+    el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    fn(b.dataset[attr]); refresh();
+  });
+}
+seg('widths', 'w', v => viewer.setWidth(Number(v)));
+seg('finish', 'f', v => viewer.setFinish(v));
+
+const btnRotate = document.getElementById('btnRotate'), btnExplode = document.getElementById('btnExplode');
+btnRotate.onclick = () => { viewer.setAutoRotate(!viewer.state.autoRotate); btnRotate.classList.toggle('on', viewer.state.autoRotate); };
+btnExplode.onclick = () => { viewer.setExplode(!viewer.state.explode); btnExplode.classList.toggle('on', viewer.state.explode); };
+document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => {
+  viewer.setPreset(b.dataset.preset);
+  document.querySelectorAll('[data-preset]').forEach(x => x.classList.toggle('on', x === b));
+});
+document.getElementById('btnReset').onclick = () => {
+  viewer.setPreset('hero');
+  document.querySelectorAll('[data-preset]').forEach(x => x.classList.toggle('on', x.dataset.preset === 'hero'));
+};
+
+function refresh() {
+  if (!viewer.loaded) return;
+  const s = viewer.summary();
+  document.getElementById('skuCode').textContent = s.sku;
+  document.getElementById('skuSize').textContent = s.w + ' × 72 × 75 cm';
+  document.getElementById('skuDesk').textContent = '$' + DESK_PRICE[s.w];
+  document.getElementById('skuMods').textContent = s.mods.length + ' 件 / +$' + s.mods.reduce((a, k) => a + MODULES[k].price, 0);
+  document.getElementById('skuTotal').textContent = '$' + s.total.toLocaleString('en-US');
+  const pre = document.getElementById('jsonOut');
+  if (!pre.hidden) pre.textContent = JSON.stringify(viewer.variantJSON(), null, 2);
+}
+document.getElementById('btnJson').onclick = () => {
+  const pre = document.getElementById('jsonOut');
+  pre.hidden = !pre.hidden;
+  refresh();
+};
+document.getElementById('btnDownload').onclick = async () => {
+  const blob = await viewer.exportGLB();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = viewer.summary().sku + '.glb';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+viewer.init().then(() => {
+  refresh();
+  document.getElementById('loader').classList.add('hide');
+  window.__ready = true;
+}).catch((e) => {
+  console.error(e);
+  document.getElementById('loadtxt').textContent = '加载失败：' + e.message;
+  window.__error = String(e);
+});
+</script>
+</body>
+</html>

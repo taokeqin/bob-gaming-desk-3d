@@ -1,0 +1,21 @@
+# Shared palette
+obsidian  = (0.018, 0.019, 0.022)
+carbon    = (0.030, 0.031, 0.035)
+dark_alu  = (0.045, 0.046, 0.050)
+gunmetal  = (0.16, 0.165, 0.175)
+rgb_green = (0.0, 1.0, 0.33)
+H = 0.75          # desk top surface
+keycol = (0.06,0.062,0.068)
+# Ultrawide curved gaming monitor: thin bezel, V-stand, rear RGB ring
+monitor_stand_feet = box(0.26, 0.03, 0.012, at=(-0.10, -0.06, 0), z0=H) | rot(0, 0, 28) | add(box(0.26, 0.03, 0.012, at=(0.10, -0.06, 0), z0=H) | rot(0, 0, -28)) | add(box(0.07, 0.15, 0.012, at=(0, 0.0, 0), z0=H)) | bevel(rim, 0.002, segs=2) | mat(color=dark_alu, metallic=0.85, roughness=0.4)
+monitor_stand_column = box(0.05, 0.035, 0.30, at=(0, 0.06, 0), z0=H) | rot(-8, 0, 0, origin=(0, 0.06, H)) | bevel(vertical, 0.006, segs=3) | mat(color=dark_alu, metallic=0.85, roughness=0.4)
+monitor_rgb_column = box(0.006, 0.003, 0.22, at=(0, 0.0435, 0), z0=H + 0.04) | rot(-8, 0, 0, origin=(0, 0.06, H)) | mat(color=rgb_green, emissive=rgb_green, emission=6)
+# curved ultrawide panel: arc profile (radius ~1.9m) extruded vertically
+_arc_o = [(1.9*sin(radians(a)), 0.02 + 1.9 - 1.9*cos(radians(a))) for a in linspace(-12.2, 12.2, 25)]
+_arc_i = [(1.9*sin(radians(a)), 0.02 + 1.9 - 1.888*cos(radians(a))) for a in linspace(12.2, -12.2, 25)]
+monitor_bezel = extrude2d(_arc_o + _arc_i, H + 0.10, H + 0.435) | mat(color=obsidian, metallic=0.3, roughness=0.45)
+_scr_o = [(1.9*sin(radians(a)), 0.0128 + 1.9 - 1.9*cos(radians(a))) for a in linspace(-11.8, 11.8, 25)]
+_scr_i = [(1.9*sin(radians(a)), 0.0098 + 1.9 - 1.9*cos(radians(a))) for a in linspace(11.8, -11.8, 25)]
+monitor_screen = extrude2d(_scr_o + _scr_i, H + 0.110, H + 0.426) | mat(color=(0.01,0.03,0.015), emissive=rgb_green, emission=1.2, roughness=0.15)
+monitor_back_shell = box(0.30, 0.02, 0.20, at=(0, 0.064, 0), z0=H + 0.17) | bevel(rim, 0.004, segs=3) | mat(color=dark_alu, metallic=0.5, roughness=0.4)
+monitor_rgb_ring = torus(0.075, 0.005, segs=64) | rot(90, 0, 0) | move(0, 0.077, H + 0.27) | mat(color=rgb_green, emissive=rgb_green, emission=6)
