@@ -29,6 +29,9 @@ export const MODULES = {
   speakers: { file: 'speakers',          label: '桌面电竞音箱一对', price: 149, side: 'split' },
 };
 export const DESK_PRICE = { 120: 299, 150: 349, 180: 399 };
+const THEME_NAMES = { en: { green: 'Venom Green', purple: 'Cyber Purple', cyan: 'Ice Cyan', red: 'Crimson Red', wave: 'Chroma Wave' }, zh: { green: '毒液绿', purple: '赛博紫', cyan: '极地冰蓝', red: '熔岩红', wave: '幻彩流光' } };
+const FINISH_NAMES = { en: { carbon: 'Carbon Fiber', matte: 'Matte Obsidian', walnut: 'Dark Walnut' }, zh: { carbon: '碳纤维纹理', matte: '哑光黑铝', walnut: '深胡桃木' } };
+const MODULE_NAMES = { en: { monitor: 'Ultrawide Curved Monitor', pc: 'Tempered-Glass RGB PC Tower', keyboard: 'RGB Mechanical KB/Mouse + Glow Mat', headset: 'RGB Gaming Headset & Stand', speakers: 'Dual RGB Desktop Speakers' }, zh: { monitor: '超宽曲面带鱼屏', pc: '侧透 RGB 水冷主机', keyboard: 'RGB 机械键鼠套装 + 发光桌垫', headset: 'RGB 电竞耳机与支架', speakers: '桌面电竞音箱一对' } };
 const MODEL_DIR = './assets/models/';
 
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -489,23 +492,23 @@ export class DeskViewer {
     return { w, mods, total, sku };
   }
 
-  variantJSON() {
+  variantJSON(lang = 'en') {
     const s = this.summary();
     return {
-      product: { title: 'Bob RGB 模块化电竞桌搭（示例）', vendor: 'Bob Gaming Lab' },
+      product: { title: lang === 'zh' ? 'Bob RGB 模块化电竞桌搭（示例）' : 'Bob RGB Modular Gaming Desk (demo)', vendor: 'Bob Gaming Lab' },
       variant: {
         sku: s.sku,
         option1: s.w + 'cm',
-        option2: FINISHES[this.state.finish].name,
-        option3: THEMES[this.state.theme].name,
+        option2: FINISH_NAMES[lang][this.state.finish],
+        option3: THEME_NAMES[lang][this.state.theme],
         price: s.total.toFixed(2),
         currency: 'USD',
         requires_shipping: true,
         inventory_policy: 'continue',
       },
-      add_ons: s.mods.map(k => ({ title: MODULES[k].label, price: MODULES[k].price.toFixed(2) })),
+      add_ons: s.mods.map(k => ({ title: MODULE_NAMES[lang][k], price: MODULES[k].price.toFixed(2) })),
       media: { model_3d: ['desk_' + s.w + '.glb', ...s.mods.map(k => MODULES[k].file + '.glb')] },
-      note: '示例定价，仅用于演示',
+      note: lang === 'zh' ? '示例定价，仅用于演示' : 'Demo pricing, for demonstration only',
     };
   }
 

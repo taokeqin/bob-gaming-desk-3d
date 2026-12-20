@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bob RGB Gaming Desk · 3D Player</title>
 <link rel="icon" href="data:,">
 <meta name="twitter:card" content="player">
-<meta name="twitter:title" content="Bob RGB 电竞桌搭 3D 选配器">
+<meta name="twitter:title" content="Bob RGB Gaming Desk 3D Configurator">
 <meta name="twitter:image" content="https://hacken.fun/bob-gaming-desk-3d/assets/poster.png">
 <meta name="twitter:player" content="https://hacken.fun/bob-gaming-desk-3d/player.html">
 <meta name="twitter:player:width" content="640">
@@ -19,7 +19,10 @@ html,body{margin:0;height:100%;background:#07090d;overflow:hidden;font-family:-a
 .hud button{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}
 .hud button.on{border-color:#fff;box-shadow:0 0 10px #fff8}
 .tip{position:absolute;right:12px;bottom:14px;color:#8b95a7;font-size:11px}
-a.full{position:absolute;right:12px;top:10px;color:#00ff55;font-size:12px;text-decoration:none}
+.top{position:absolute;right:12px;top:10px;display:flex;gap:12px;align-items:center}
+a.full{color:#00ff55;font-size:12px;text-decoration:none}
+.lang{background:rgba(13,16,22,.7);color:#8b95a7;border:1px solid #1d2330;border-radius:999px;padding:2px 9px;font-size:11px;cursor:pointer}
+.lang:hover{color:#e8edf5;border-color:#3a4558}
 </style>
 <script type="importmap">
 {
@@ -33,21 +36,37 @@ a.full{position:absolute;right:12px;top:10px;color:#00ff55;font-size:12px;text-d
 <body>
 <div id="view"></div>
 <div class="hud" id="hud"></div>
-<div class="tip">拖拽旋转 · 滚轮缩放</div>
-<a class="full" href="./" target="_blank" rel="noopener">打开完整选配器 ↗</a>
+<div class="tip" id="tip">Drag to orbit · Scroll to zoom</div>
+<div class="top"><button class="lang" id="langBtn" aria-label="Switch language to Chinese">中文</button><a class="full" id="openFull" href="./" target="_blank" rel="noopener">Open full configurator ↗</a></div>
 <script type="module">
 import { DeskViewer, THEMES } from './js/viewer.js';
+import { STRINGS, detectLang, saveLang } from './js/i18n.js';
+let lang = detectLang();
 const viewer = new DeskViewer(document.getElementById('view'), { embed: true, autoRotate: true });
 window.viewer = viewer;
 const hud = document.getElementById('hud');
+const buttons = {};
 for (const [k, t] of Object.entries(THEMES)) {
   const b = document.createElement('button');
   b.style.background = t.wave ? 'conic-gradient(#ff2a4b,#ffd166,#00ff55,#00e5ff,#a855f7,#ff2a4b)' : t.color;
-  b.title = t.name;
   if (k === 'green') b.classList.add('on');
   b.onclick = () => { viewer.setTheme(k); hud.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); };
   hud.appendChild(b);
+  buttons[k] = b;
 }
+function applyLang() {
+  const t = STRINGS[lang];
+  document.documentElement.lang = t.htmlLang;
+  document.title = t.playerTitle;
+  document.getElementById('tip').textContent = t.playerTip;
+  document.getElementById('openFull').textContent = t.openFull;
+  const lb = document.getElementById('langBtn');
+  lb.textContent = t.switchTo;
+  lb.setAttribute('aria-label', t.switchAria);
+  for (const k of Object.keys(buttons)) buttons[k].title = t.themes[k];
+}
+document.getElementById('langBtn').onclick = () => { lang = lang === 'en' ? 'zh' : 'en'; saveLang(lang); applyLang(); };
+applyLang();
 viewer.init().then(() => { window.__ready = true; }).catch(e => { console.error(e); window.__error = String(e); });
 </script>
 </body>
